@@ -1,0 +1,202 @@
+rules_version = '2';
+
+// ============================================================
+//  قواعد أمان Firestore - منصة لميناهالك (مدرس واحد)
+//  النسخة دي متشدّدة أمنيًا (10 ديسمبر 2026):
+//  - مفيش باسوردات في الكود، والأدمن بيتعرف من إيميله.
+//  - الطالب يقرأ بس اللي ليه، ومش يقدر يكتب غير مشاهده وتسليمه.
+//  - تسليم الامتحان: حقول محددة بس، ومفيش درجة نهائية يكتبها الطالب.
+//  - الشكاوي: حقول محددة بطول محدود (منع أي كود يتزرع في لوحة الأدمن).
+//
+//  الأدمن (المدرس): هو الوحيد اللي يكتب الكورسات والمحاضرات والمحتوى
+//                   والامتحانات وإجاباتها والتفعيلات ودرجات المقالي.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // حساب المدرس = الأدمن (من الإيميل، ومفيش باسورد في أي مكان في الكود)
+    // لو غيّرت إيميل الأدمن، عدّله هنا وفي index.html كمان
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'oh624762@gmail.com',
+        'lamenahalak@gmail.com',
+        'admain@gmail.com'
+      ];
+    }
+
+    // ============================================================
+    //  التفعيل (الاشتراك)
+    //  مستند التفعيل اسمه: uid_courseId
+    // ============================================================
+    function enrollmentId(courseId) {
+      return request.auth.uid + '_' + courseId;
+    }
+
+    function enrollmentRef(courseId) {
+      return /databases/$(database)/documents/enrollments/$(enrollmentId(courseId));
+    }
+
+    function isEnrolled(courseId) {
+      return isSignedIn()
+             && courseId is string
+             && exists(enrollmentRef(courseId))
+             && get(enrollmentRef(courseId)).data.status == 'active';
+    }
+
+    // هل الطالب سلّم الامتحان ده؟ (بتستخدم عشان تفتحله الإجابات بعد التسليم)
+    function submissionRef(examId) {
+      return /databases/$(database)/documents/submissions/$(request.auth.uid + '_' + examId);
+    }
+
+    function hasSubmitted(examId) {
+      return isSignedIn() && exists(submissionRef(examId));
+    }
+
+    // ---------- الكورسات ----------
+    // أي مستخدم مسجل يقرأ، والأدمن بس يضيف/يعدل/يحذف
+    match /courses/{courseId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- المحاضرات ----------
+    // الطالب يشوف محاضرات الكورس اللي مفعّل فيه بس
+    match /lectures/{lectureId} {
+      allow read: if isAdmin() || isEnrolled(resource.data.courseId);
+      allow write: if isAdmin();
+    }
+
+    // ---------- المحتوى داخل المحاضرات (فيديو / تدريب / ملف / امتحان) ----------
+    // المشترك بس، ما عدا العنصر اللي المدرس عامله «مجاني»
+    match /lessons/{lessonId} {
+      allow read: if isAdmin()
+                  || (isSignedIn() && resource.data.isFree == true)
+                  || isEnrolled(resource.data.courseId);
+      allow write: if isAdmin();
+    }
+
+    // ---------- الامتحانات ----------
+    // الطالب يقرأ الامتحان (الأسئلة) لو مفعّل في الكورس.
+    // الإجابات الصحيحة في مستندات منفصلة answerKey ومحدش يقراها
+    // غير الأدمن، أو الطالب بعد ما يسلّم الامتحان.
+    match /exams/{examId} {
+      allow read: if isAdmin() || isEnrolled(resource.data.courseId);
+      allow write: if isAdmin();
+
+      match /answerKey/{questionId} {
+        allow read: if isAdmin() || hasSubmitted(examId);
+        allow write: if isAdmin();
+      }
+    }
+
+    // ---------- تسليم الامتحانات ----------
+    // الطالب بيسلّم مرة واحدة، وبحقول محددة بس:
+    // ممنوع يكتب finalScore أو essayScores أو status غير 'submitted'.
+    // التصحيح (درجات المقالي والدرجة النهائية) للأدمن بس.
+    match /submissions/{submissionId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn()
+                    && submissionId == request.auth.uid + '_' + request.resource.data.examId
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'submitted'
+                    && request.resource.data.answers is map
+                    && isEnrolled(request.resource.data.courseId)
+                    && !exists(/databases/$(database)/documents/submissions/$(submissionId))
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'examId', 'courseId', 'lectureId',
+                         'studentName', 'answers', 'status', 'totalPoints', 'submittedAt'
+                       ]);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- سجل المشاهدة ----------
+    // الطالب بيسجّل إنه فتح المحتوى (عدّاد ووقت بس)، والأدمن بيقرأ الكل
+    match /progress/{progressId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn()
+                    && progressId == request.auth.uid + '_' + request.resource.data.itemId
+                    && request.resource.data.uid == request.auth.uid
+                    && isEnrolled(request.resource.data.courseId)
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'courseId', 'lectureId', 'itemId', 'type', 'title',
+                         'lastOpenedAt', 'opens'
+                       ]);
+      allow update: if isSignedIn()
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'courseId', 'lectureId', 'itemId', 'type', 'title',
+                         'lastOpenedAt', 'opens'
+                       ]);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- بيانات المستخدمين ----------
+    // كل واحد يشوف بياناته هو بس، والأدمن يشوف الكل
+    // الطالب مينفعش يغيّر صلاحيته أو حالته
+    match /users/{uid} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == uid
+                    && request.resource.data.uid == uid
+                    && request.resource.data.role == 'student'
+                    && request.resource.data.keys().hasOnly([
+                         'uid', 'name', 'username', 'email', 'role', 'grade',
+                         'registeredAt', 'lastLogin', 'phone', 'specialty', 'isActivated'
+                       ]);
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['name', 'username', 'grade', 'lastLogin']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- سجل أسماء المستخدمين ----------
+    // موجود عشان منع تكرار اسم المستخدم وقت التسجيل
+    match /usernames/{name} {
+      allow get: if true;
+      allow create: if isSignedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && !exists(/databases/$(database)/documents/usernames/$(name));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- تفعيلات الطلاب ----------
+    // الطالب يقرأ تفعيلاته هو بس، والأدمن هو اللي يفعّل
+    match /enrollments/{enrollmentId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ---------- الشكاوى ----------
+    // أي مستخدم مسجل يبعت شكوى، بحقول محددة وبطول محدود.
+    // القراءة والحذف للأدمن بس.
+    match /complaints/{complaintId} {
+      allow create: if isSignedIn()
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() <= 2000
+                    && request.resource.data.type is string
+                    && request.resource.data.type.size() <= 20
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 100
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.size() <= 20
+                    && request.resource.data.keys().hasOnly([
+                         'content', 'type', 'name', 'phone', 'createdAt', 'uid'
+                       ]);
+      allow read, delete: if isAdmin();
+    }
+
+    // ---------- أي حاجة تانية ----------
+    // ممنوعة تمامًا
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

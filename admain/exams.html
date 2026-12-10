@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحانات | لميناهالك</title>
+    <link rel="icon" href="../images/logo.png" type="image/jpeg" />
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>    :root{--primary:#2c4b64;--primary-dark:#1e3a4d;--bg:#eef4f9;--card:#fff;--text:#1a2c3e;--muted:#6b7280;--success:#16a34a;--danger:#e74c3c;--border:#e2edf2;--sidebar-w:270px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--primary-dark),var(--primary));color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:26px 16px;position:fixed;right:0;top:0;bottom:0;overflow-y:auto;}
+    .profile-pic{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:4px solid rgba(255,255,255,.4);margin-bottom:12px;flex-shrink:0;}
+    .profile-pic svg{width:52px;height:52px;fill:#9ca3af;}
+    .teacher-name{font-size:17px;font-weight:700;margin-bottom:3px;text-align:center;}
+    .teacher-email{font-size:11px;color:rgba(255,255,255,.75);margin-bottom:20px;text-align:center;word-break:break-all;}
+    .nav-links{width:100%;display:flex;flex-direction:column;gap:6px;margin-bottom:auto;}
+    .nav-links a{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);padding:10px 13px;border-radius:10px;font-size:13.5px;font-weight:600;transition:.2s;}
+    .nav-links a:hover{background:rgba(255,255,255,.22);}
+    .nav-links a.active{background:rgba(255,255,255,.3);}
+    .nav-links a .icon{font-size:15px;width:20px;text-align:center;}
+    .logout-btn{width:100%;margin-top:18px;padding:11px;border:none;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;cursor:pointer;font-size:13.5px;font-family:inherit;}
+    .logout-btn:hover{background:rgba(255,255,255,.3);}
+    .main{margin-right:var(--sidebar-w);flex:1;padding:28px 32px 60px;min-width:0;}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+    .topbar h1{font-size:22px;}
+    .topbar .sub{font-size:13px;color:var(--muted);margin-top:3px;}
+    .card{background:var(--card);border-radius:18px;padding:20px 22px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.04);margin-bottom:22px;}
+    .card h2{font-size:16.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:13px;}
+    .form-group label{font-size:13px;font-weight:700;}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 13px;font-size:14.5px;border:1.5px solid var(--border);border-radius:12px;outline:none;font-family:inherit;background:#fff;color:var(--text);}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 4px 12px rgba(44,75,100,.1);}
+    .form-group textarea{min-height:80px;resize:vertical;}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+    .hint{font-size:12px;color:var(--muted);line-height:1.7;}
+    .btn{background:var(--primary);color:#fff;border:none;padding:11px 22px;border-radius:30px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+    .btn:hover{background:var(--primary-dark);}
+    .btn:disabled{opacity:.6;cursor:not-allowed;}
+    .btn-sm{padding:6px 13px;border-radius:9px;font-size:12.5px;}
+    .btn-danger{background:#fdeceb;color:var(--danger);}
+    .btn-danger:hover{background:#fbd9d6;}
+    .btn-edit{background:#eef2ff;color:var(--primary);}
+    .btn-ghost{background:#f1f5f9;color:var(--muted);}
+    table{width:100%;border-collapse:collapse;font-size:13.5px;}
+    th,td{padding:10px 9px;text-align:right;border-bottom:1px solid var(--border);vertical-align:middle;}
+    th{background:#f6fafd;font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;}
+    .badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#eef2ff;color:var(--primary);white-space:nowrap;display:inline-block;}
+    .badge.ok{background:#e7f8ef;color:#15803d;}
+    .badge.warn{background:#fef3e2;color:#b45309;}
+    .empty{text-align:center;padding:32px;color:var(--muted);}
+    .table-wrap{overflow-x:auto;}
+    .loading-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(3px);z-index:9999;display:flex;align-items:center;justify-content:center;}
+    .spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.5);border-top:5px solid var(--primary);border-radius:50%;animation:spin 1s linear infinite;}
+    @keyframes spin{100%{transform:rotate(360deg);}}
+    .toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:10000;background:var(--primary);color:#fff;padding:11px 22px;border-radius:30px;font-weight:700;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90%;text-align:center;}
+    .toast.err{background:#c0392b;}
+    .image-upload{border:2px dashed var(--border);border-radius:14px;padding:14px;text-align:center;cursor:pointer;background:#f8fafc;}
+    .image-upload:hover{border-color:var(--primary);}
+    .image-upload input[type=file]{display:none;}
+    .image-upload .u-txt{font-size:12.5px;color:var(--muted);font-weight:600;}
+    .type-options{display:flex;flex-wrap:wrap;gap:9px;}
+    .type-option{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid var(--border);border-radius:30px;cursor:pointer;font-size:13px;font-weight:600;background:#fff;}
+    .type-option.active{border-color:var(--primary);background:#eef4f9;color:var(--primary);}
+    .type-option input{display:none;}
+    .checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;}
+    @media(max-width:900px){body{flex-direction:column;}.sidebar{position:relative;width:100%;min-height:auto;padding:18px;}.main{margin-right:0;padding:18px;}.row-2,.row-3{grid-template-columns:1fr;}}
+    .q-card{border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:12px;background:#fbfdff;}
+    .q-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+    .q-num{width:28px;height:28px;border-radius:9px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;flex-shrink:0;}
+    .q-opt-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+    .q-opt-row input[type=radio]{width:18px;height:18px;accent-color:var(--primary);flex-shrink:0;}
+    .q-opt-row input[type=text]{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;}
+    .q-img-row{display:flex;gap:8px;align-items:center;}
+    .q-img-row input[type=text]{flex:1;}
+    .q-img-preview{max-height:130px;border-radius:10px;margin-top:8px;display:block;border:1px solid var(--border);}
+    .sub-card{border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:14px;background:#fbfdff;}
+    .sub-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+    .sub-head strong{font-size:14.5px;}
+
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="profile-pic">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+        </div>
+        <div class="teacher-name">لوحة الأدمن</div>
+        <div class="teacher-email" id="adminEmail"></div>
+        <nav class="nav-links">
+            <a href="home.html"><span class="icon">🏠</span> الرئيسية</a>
+            <a href="courses.html"><span class="icon">📚</span> الكورسات</a>
+            <a href="content.html"><span class="icon">📤</span> المحاضرات والمحتوى</a>
+            <a href="exams.html" class="active"><span class="icon">📝</span> الامتحانات</a>
+            <a href="active.html"><span class="icon">🎫</span> تفعيل طلاب</a>
+            <a href="rev.html"><span class="icon">👥</span> متابعة الطلاب</a>
+            <a href="prop.html"><span class="icon">📃</span> الشكاوي والاقتراحات</a>
+        </nav>
+        <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <h1>📝 الامتحانات</h1>
+                <div class="sub">اعمل الامتحان بأسئلة اختيار من متعدد ومقالي، وتقدر تحط صورة في أي سؤال. بعد كده اربطه بمحاضرة من صفحة المحاضرات والمحتوى.</div>
+            </div>
+        </div>
+
+        <div class="card" id="examFormCard">
+            <h2 id="examFormTitle">➕ إنشاء امتحان جديد</h2>
+            <form id="examForm">
+                <div class="row-2">
+                    <div class="form-group">
+                        <label for="examCourse">الكورس *</label>
+                        <select id="examCourse" required>
+                            <option value="">-- اختر الكورس --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="examLecture">المحاضرة (اختياري)</label>
+                        <select id="examLecture">
+                            <option value="">بدون محاضرة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label for="examTitle">عنوان الامتحان *</label>
+                        <input type="text" id="examTitle" placeholder="مثال: امتحان المحاضرة الثانية" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="examDuration">المدة (دقائق)</label>
+                        <input type="number" id="examDuration" min="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="examDesc">تعليمات للطالب (اختياري)</label>
+                    <textarea id="examDesc" placeholder="مثال: جاوب على كل الأسئلة. الاختيار من متعدد بيتصحح تلقائي."></textarea>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px;flex-wrap:wrap;gap:8px;">
+                    <strong style="font-size:14.5px;">الأسئلة <span class="badge" id="qCount">0</span></strong>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm btn-edit" onclick="addQuestion('mcq')">+ اختيار من متعدد</button>
+                        <button type="button" class="btn btn-sm btn-edit" onclick="addQuestion('essay')">+ سؤال مقالي</button>
+                    </div>
+                </div>
+
+                <div id="questionsBox"></div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+                    <button type="submit" class="btn" id="examSubmit">حفظ الامتحان</button>
+                    <button type="button" class="btn btn-ghost" id="examCancel" style="display:none;">إلغاء التعديل</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📋 الامتحانات <span class="badge" id="examCount">0</span></h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الامتحان</th>
+                            <th>الكورس</th>
+                            <th>المحاضرة</th>
+                            <th>الأسئلة</th>
+                            <th>الدرجة الكاملة</th>
+                            <th>تسليمات</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="examsBody">
+                        <tr><td colspan="7" class="empty">جارِ التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" id="gradeCard" style="display:none;">
+            <h2 id="gradeTitle">📊 تصحيح وتسليمات</h2>
+            <div id="gradeBox"></div>
+        </div>
+    </main>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDQ8LFihzOPueW0_FCgRF6uEiAMgn24sF8",
+        authDomain: "nemo-8d0c7.firebaseapp.com",
+        projectId: "nemo-8d0c7",
+        storageBucket: "nemo-8d0c7.firebasestorage.app",
+        messagingSenderId: "585101385202",
+        appId: "1:585101385202:web:fb703a536893fb4aaadf6b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    function showLoading(show) {
+        let el = document.querySelector('.loading-overlay');
+        if (show) {
+            if (el) return;
+            const d = document.createElement('div');
+            d.className = 'loading-overlay';
+            d.innerHTML = '<div class="spinner"></div>';
+            document.body.appendChild(d);
+        } else if (el) { el.remove(); }
+    }
+
+    function toast(msg, isErr) {
+        const old = document.querySelector('.toast');
+        if (old) old.remove();
+        const d = document.createElement('div');
+        d.className = 'toast' + (isErr ? ' err' : '');
+        d.textContent = msg;
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 3500);
+    }
+
+    function esc(s) {
+        return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ===== حسابات الأدمن (المدرس الوحيد) =====
+    const ADMIN_EMAILS = [
+        "oh624762@gmail.com",
+        "lamenahalak@gmail.com",
+        "admain@gmail.com"
+    ];
+    function isAdminEmail(email) {
+        const e = (email || "").toLowerCase().trim();
+        return ADMIN_EMAILS.map(x => x.toLowerCase().trim()).includes(e);
+    }
+
+    // أي حد مش أدمن بيترجع لصفحة الدخول
+    function requireAdmin(callback) {
+        auth.onAuthStateChanged(async (user) => {
+            if (!user || !isAdminEmail(user.email)) {
+                sessionStorage.removeItem('adminLoggedIn');
+                sessionStorage.removeItem('adminEmail');
+                window.location.href = '../index.html';
+                return;
+            }
+            sessionStorage.setItem('adminLoggedIn', 'true');
+            sessionStorage.setItem('adminEmail', user.email);
+            const el = document.getElementById('adminEmail');
+            if (el) el.textContent = user.email;
+            try { await callback(user); } catch (e) { console.error(e); }
+        });
+    }
+
+    function logout() {
+        auth.signOut().finally(() => {
+            sessionStorage.removeItem('adminLoggedIn');
+            sessionStorage.removeItem('adminEmail');
+            window.location.href = '../index.html';
+        });
+    }
+
+    const GRADES = {
+        primary4: 'الصف الرابع الابتدائي', primary5: 'الصف الخامس الابتدائي', primary6: 'الصف السادس الابتدائي',
+        prep1: 'الصف الأول الإعدادي', prep2: 'الصف الثاني الإعدادي', prep3: 'الصف الثالث الإعدادي',
+        secondary1: 'الصف الأول الثانوي', secondary2: 'الصف الثاني الثانوي', secondary3: 'الصف الثالث الثانوي'
+    };
+
+    // ===== Cloudinary (نفس الحساب المستخدم قبل كده لصور الكورسات) =====
+    const CLOUDINARY_CLOUD_NAME = "doaipcnvd";
+    const CLOUDINARY_UPLOAD_PRESET = "nemo_upload";
+    const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+    async function uploadImageToCloudinary(file) {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+        const res = await fetch(CLOUDINARY_UPLOAD_URL, { method: 'POST', body: fd });
+        if (!res.ok) throw new Error('فشل رفع الصورة');
+        const data = await res.json();
+        return data.secure_url;
+    }
+
+    // ============ كود الصفحة ============
+    let adminUser = null;
+    let allCourses = [];
+    let allLectures = [];
+    let allExams = [];
+    let allSubmissions = [];
+    let questions = [];
+    let editingExamId = null;
+    let gradingExamId = null;
+
+    const examForm = document.getElementById('examForm');
+    const examCourse = document.getElementById('examCourse');
+    const examLecture = document.getElementById('examLecture');
+    const examTitle = document.getElementById('examTitle');
+    const examDuration = document.getElementById('examDuration');
+    const examDesc = document.getElementById('examDesc');
+    const examSubmit = document.getElementById('examSubmit');
+    const examCancel = document.getElementById('examCancel');
+    const examFormTitle = document.getElementById('examFormTitle');
+    const questionsBox = document.getElementById('questionsBox');
+    const qCount = document.getElementById('qCount');
+    const examsBody = document.getElementById('examsBody');
+    const examCount = document.getElementById('examCount');
+    const gradeCard = document.getElementById('gradeCard');
+    const gradeTitle = document.getElementById('gradeTitle');
+    const gradeBox = document.getElementById('gradeBox');
+
+    function uid() { return 'q' + Math.random().toString(36).slice(2, 9); }
+    function qPoints(q) { return Number(q.points) > 0 ? Number(q.points) : 1; }
+    function totalPoints(list) { return (list || []).reduce((s, q) => s + qPoints(q), 0); }
+
+    function courseName(id) {
+        const c = allCourses.find(x => x.id === id);
+        return c ? (c.title || 'بدون اسم') : 'كورس محذوف';
+    }
+    function lectureName(id) {
+        const l = allLectures.find(x => x.id === id);
+        return l ? (l.title || 'محاضرة') : '—';
+    }
+
+    requireAdmin(async (user) => {
+        adminUser = user;
+        await loadAll();
+    });
+
+    async function loadAll() {
+        showLoading(true);
+        try {
+            const [cs, ls, es, ss] = await Promise.all([
+                db.collection('courses').get(),
+                db.collection('lectures').get(),
+                db.collection('exams').get(),
+                db.collection('submissions').get()
+            ]);
+            allCourses = []; cs.forEach(d => allCourses.push({ id: d.id, ...d.data() }));
+            allLectures = []; ls.forEach(d => allLectures.push({ id: d.id, ...d.data() }));
+            allExams = []; es.forEach(d => allExams.push({ id: d.id, ...d.data() }));
+            allSubmissions = []; ss.forEach(d => allSubmissions.push({ id: d.id, ...d.data() }));
+            allCourses.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
+            fillCourseSelect();
+            renderExams();
+        } catch (e) {
+            console.error(e);
+            toast('حصل خطأ في التحميل: ' + e.message, true);
+        } finally { showLoading(false); }
+    }
+
+    function fillCourseSelect() {
+        const keep = examCourse.value;
+        examCourse.innerHTML = '<option value="">-- اختر الكورس --</option>' +
+            allCourses.map(c => `<option value="${c.id}">${esc(c.title || 'بدون اسم')}</option>`).join('');
+        if (keep) examCourse.value = keep;
+        fillLectureSelect();
+    }
+
+    function fillLectureSelect() {
+        const cid = examCourse.value;
+        const list = allLectures.filter(l => l.courseId === cid);
+        const keep = examLecture.value;
+        examLecture.innerHTML = '<option value="">بدون محاضرة</option>' +
+            list.map(l => `<option value="${l.id}">${esc(l.title || 'محاضرة')}</option>`).join('');
+        if (keep) examLecture.value = keep;
+    }
+    examCourse.addEventListener('change', fillLectureSelect);
+
+    // ===== محرر الأسئلة =====
+    window.addQuestion = function (type) {
+        const q = { id: uid(), type: type, text: '', imageUrl: '', points: type === 'mcq' ? 2 : 5, options: [], correctOptionId: '' };
+        if (type === 'mcq') {
+            q.options = [{ id: uid(), text: '' }, { id: uid(), text: '' }, { id: uid(), text: '' }];
+        }
+        questions.push(q);
+        renderQuestions();
+    };
+
+    window.removeQuestion = function (id) {
+        questions = questions.filter(q => q.id !== id);
+        renderQuestions();
+    };
+
+    window.setQ = function (id, field, value) {
+        const q = questions.find(x => x.id === id);
+        if (!q) return;
+        q[field] = (field === 'points') ? (parseInt(value) || 1) : value;
+    };
+
+    window.setOpt = function (qid, oid, value) {
+        const q = questions.find(x => x.id === qid);
+        if (!q) return;
+        const o = q.options.find(x => x.id === oid);
+        if (o) o.text = value;
+    };
+
+    window.addOption = function (qid) {
+        const q = questions.find(x => x.id === qid);
+        if (!q || q.options.length >= 6) return;
+        q.options.push({ id: uid(), text: '' });
+        renderQuestions();
+    };
+
+    window.removeOption = function (qid, oid) {
+        const q = questions.find(x => x.id === qid);
+        if (!q || q.options.length <= 2) return;
+        q.options = q.options.filter(o => o.id !== oid);
+        if (q.correctOptionId === oid) q.correctOptionId = '';
+        renderQuestions();
+    };
+
+    window.refreshPreview = function (qid) {
+        const q = questions.find(x => x.id === qid);
+        const box = document.getElementById('prev_' + qid);
+        if (!box || !q) return;
+        if (q.imageUrl) { box.src = q.imageUrl; box.style.display = 'block'; }
+        else { box.style.display = 'none'; }
+    };
+
+    window.uploadQImage = async function (qid, input) {
+        const f = input.files && input.files[0];
+        if (!f) return;
+        const q = questions.find(x => x.id === qid);
+        if (!q) return;
+        showLoading(true);
+        try {
+            const url = await uploadImageToCloudinary(f);
+            q.imageUrl = url;
+            const field = document.getElementById('img_' + qid);
+            if (field) field.value = url;
+            refreshPreview(qid);
+            toast('✅ اترفعت الصورة');
+        } catch (e) {
+            console.error(e);
+            toast('فشل رفع الصورة: ' + e.message + ' — تقدر تحط لينك صورة بدالها', true);
+        } finally { showLoading(false); }
+    };
+
+    function questionHtml(q, i) {
+        let opts = '';
+        if (q.type === 'mcq') {
+            const rows = q.options.map((o, oi) => `
+                        <div class="q-opt-row">
+                            <input type="radio" name="correct_${q.id}" ${q.correctOptionId === o.id ? 'checked' : ''}
+                                   onchange="setQ('${q.id}','correctOptionId','${o.id}')" title="الإجابة الصحيحة">
+                            <input type="text" value="${esc(o.text)}" placeholder="الاختيار ${oi + 1}"
+                                   oninput="setOpt('${q.id}','${o.id}',this.value)">
+                            ${q.options.length > 2 ? `<button type="button" class="btn btn-sm btn-danger" onclick="removeOption('${q.id}','${o.id}')">×</button>` : ''}
+                        </div>`).join('');
+            opts = `
+                <div class="form-group" style="margin-top:10px;">
+                    <label>الاختيارات (علّم على الإجابة الصحيحة) *</label>
+                    ${rows}
+                    <button type="button" class="btn btn-sm btn-ghost" style="align-self:flex-start;margin-top:4px;" onclick="addOption('${q.id}')">+ اختيار زيادة</button>
+                </div>`;
+        } else {
+            opts = '<div class="hint" style="margin-top:8px;">السؤال المقالي بيتصحح يدوي من زرار «تصحيح» في جدول الامتحانات.</div>';
+        }
+
+        return `
+            <div class="q-card">
+                <div class="q-head">
+                    <span class="q-num">${i + 1}</span>
+                    <span class="badge ${q.type === 'essay' ? 'warn' : ''}">${q.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span>
+                    <input type="number" min="1" value="${qPoints(q)}" style="width:70px;padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;"
+                           onchange="setQ('${q.id}','points',this.value)" title="درجة السؤال">
+                    <span style="font-size:12px;color:var(--muted);">درجة</span>
+                    <button type="button" class="btn btn-sm btn-danger" style="margin-right:auto;" onclick="removeQuestion('${q.id}')">حذف السؤال</button>
+                </div>
+                <div class="form-group">
+                    <label>نص السؤال *</label>
+                    <textarea oninput="setQ('${q.id}','text',this.value)" placeholder="اكتب السؤال هنا...">${esc(q.text)}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>صورة السؤال (اختياري)</label>
+                    <div class="q-img-row">
+                        <input type="text" id="img_${q.id}" value="${esc(q.imageUrl)}" placeholder="لينك صورة، أو ارفع صورة من جهازك"
+                               oninput="setQ('${q.id}','imageUrl',this.value); refreshPreview('${q.id}')">
+                        <label class="btn btn-sm btn-edit" style="cursor:pointer;white-space:nowrap;margin:0;">
+                            رفع صورة
+                            <input type="file" accept="image/*" style="display:none" onchange="uploadQImage('${q.id}', this)">
+                        </label>
+                    </div>
+                    <img id="prev_${q.id}" class="q-img-preview" src="${esc(q.imageUrl)}" style="${q.imageUrl ? '' : 'display:none;'}" alt="">
+                </div>
+                ${opts}
+            </div>`;
+    }
+
+    function renderQuestions() {
+        qCount.textContent = questions.length;
+        if (!questions.length) {
+            questionsBox.innerHTML = '<div class="empty">لسه مفيش أسئلة. اضغط «+ اختيار من متعدد» أو «+ سؤال مقالي».</div>';
+            return;
+        }
+        questionsBox.innerHTML = questions.map((q, i) => questionHtml(q, i)).join('');
+    }
+
+    // ===== حفظ الامتحان =====
+    examForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const courseId = examCourse.value;
+        const lectureId = examLecture.value;
+        const title = examTitle.value.trim();
+        const description = examDesc.value.trim();
+        const durationMinutes = parseInt(examDuration.value) || 0;
+
+        if (!courseId) { toast('اختر الكورس', true); return; }
+        if (title.length < 3) { toast('اكتب عنوان الامتحان', true); return; }
+        if (!questions.length) { toast('ضيف سؤال واحد على الأقل', true); return; }
+
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            if (!q.text.trim()) { toast('السؤال رقم ' + (i + 1) + ' من غير نص', true); return; }
+            if (q.type === 'mcq') {
+                if (q.options.filter(o => o.text.trim()).length < 2) {
+                    toast('السؤال رقم ' + (i + 1) + ' لازم يكون فيه اختيارين على الأقل', true); return;
+                }
+                if (!q.correctOptionId) {
+                    toast('اختار الإجابة الصحيحة للسؤال رقم ' + (i + 1), true); return;
+                }
+            }
+        }
+
+        examSubmit.disabled = true;
+        showLoading(true);
+        try {
+            const clean = questions.map(q => ({
+                id: q.id,
+                type: q.type,
+                text: q.text.trim(),
+                imageUrl: (q.imageUrl || '').trim(),
+                points: qPoints(q),
+                options: q.type === 'mcq'
+                    ? q.options.filter(o => o.text.trim()).map(o => ({ id: o.id, text: o.text.trim() }))
+                    : []
+            }));
+
+            const data = {
+                courseId: courseId,
+                lectureId: lectureId || '',
+                title: title,
+                description: description,
+                durationMinutes: durationMinutes,
+                questions: clean,
+                questionCount: clean.length,
+                totalPoints: totalPoints(clean),
+                createdBy: adminUser.uid
+            };
+
+            let examId = editingExamId;
+            if (examId) {
+                data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+                await db.collection('exams').doc(examId).update(data);
+            } else {
+                data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                const ref = await db.collection('exams').add(data);
+                examId = ref.id;
+            }
+
+            // مزامنة الإجابات الصحيحة في مستندات منفصلة (محدش بيقراها غير الأدمن)
+            const keySnap = await db.collection('exams').doc(examId).collection('answerKey').get();
+            const oldKeys = [];
+            keySnap.forEach(d => oldKeys.push(d.id));
+            const newKeys = [];
+            for (const q of clean) {
+                if (q.type !== 'mcq') continue;
+                const src = questions.find(x => x.id === q.id);
+                if (!src || !src.correctOptionId) continue;
+                await db.collection('exams').doc(examId).collection('answerKey').doc(q.id)
+                    .set({ correctOptionId: src.correctOptionId });
+                newKeys.push(q.id);
+            }
+            for (const oldId of oldKeys) {
+                if (newKeys.indexOf(oldId) < 0) {
+                    await db.collection('exams').doc(examId).collection('answerKey').doc(oldId).delete();
+                }
+            }
+
+            toast(editingExamId ? '✅ تم تعديل الامتحان' : '✅ تم إنشاء الامتحان');
+            resetExamForm();
+            await loadAll();
+        } catch (err) {
+            console.error(err);
+            toast('حصل خطأ: ' + err.message, true);
+        } finally {
+            examSubmit.disabled = false;
+            showLoading(false);
+        }
+    });
+
+    function resetExamForm() {
+        editingExamId = null;
+        questions = [];
+        examForm.reset();
+        examDuration.value = 0;
+        examFormTitle.textContent = '➕ إنشاء امتحان جديد';
+        examSubmit.textContent = 'حفظ الامتحان';
+        examCancel.style.display = 'none';
+        renderQuestions();
+        fillCourseSelect();
+    }
+    examCancel.addEventListener('click', resetExamForm);
+
+    // ===== جدول الامتحانات =====
+    function renderExams() {
+        examCount.textContent = allExams.length;
+        if (!allExams.length) {
+            examsBody.innerHTML = '<tr><td colspan="7" class="empty">لسه مفيش امتحانات. اعمل أول امتحان من الفورم فوق ☝️</td></tr>';
+            return;
+        }
+        examsBody.innerHTML = allExams.map(e => {
+            const subs = allSubmissions.filter(s => s.examId === e.id);
+            return `
+            <tr>
+                <td><strong>${esc(e.title || 'بدون عنوان')}</strong></td>
+                <td>${esc(courseName(e.courseId))}</td>
+                <td>${esc(lectureName(e.lectureId))}</td>
+                <td>${(e.questions || []).length}</td>
+                <td><span class="badge">${totalPoints(e.questions)}</span></td>
+                <td>${subs.length}</td>
+                <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-edit" onclick="startEditExam('${e.id}')">تعديل</button>
+                    <button class="btn btn-sm btn-edit" onclick="openGrading('${e.id}')">تصحيح</button>
+                    <button class="btn btn-sm btn-danger" onclick="removeExam('${e.id}')">حذف</button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    window.startEditExam = async function (id) {
+        const e = allExams.find(x => x.id === id);
+        if (!e) return;
+        editingExamId = id;
+        examCourse.value = e.courseId || '';
+        fillLectureSelect();
+        examLecture.value = e.lectureId || '';
+        examTitle.value = e.title || '';
+        examDesc.value = e.description || '';
+        examDuration.value = e.durationMinutes || 0;
+
+        let key = {};
+        try {
+            const snap = await db.collection('exams').doc(id).collection('answerKey').get();
+            snap.forEach(d => { key[d.id] = d.data(); });
+        } catch (err) { console.warn(err); }
+
+        questions = (e.questions || []).map(q => ({
+            id: q.id,
+            type: q.type || 'mcq',
+            text: q.text || '',
+            imageUrl: q.imageUrl || '',
+            points: q.points || 1,
+            options: (q.options || []).map(o => ({ id: o.id, text: o.text || '' })),
+            correctOptionId: key[q.id] ? (key[q.id].correctOptionId || '') : ''
+        }));
+
+        renderQuestions();
+        examFormTitle.textContent = '✏️ تعديل امتحان: ' + (e.title || '');
+        examSubmit.textContent = 'حفظ التعديلات';
+        examCancel.style.display = 'inline-block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.removeExam = async function (id) {
+        const e = allExams.find(x => x.id === id);
+        const linked = [];
+        try {
+            const ls = await db.collection('lessons').where('examId', '==', id).get();
+            ls.forEach(d => linked.push(d.id));
+        } catch (err) { console.warn(err); }
+        const msg = 'حذف الامتحان "' + (e ? e.title : '') + '"؟' +
+            (linked.length ? '\nفيه ' + linked.length + ' عنصر في المحاضرات مربوط بيه، وهيتشال الربط.' : '') +
+            (allSubmissions.filter(s => s.examId === id).length ? '\nوتسليمات الطلاب عليه هتفضل في قاعدة البيانات.' : '');
+        if (!confirm(msg)) return;
+        showLoading(true);
+        try {
+            const snap = await db.collection('exams').doc(id).collection('answerKey').get();
+            for (const d of snap.docs) await d.ref.delete();
+            for (const lid of linked) await db.collection('lessons').doc(lid).update({ examId: '' });
+            await db.collection('exams').doc(id).delete();
+            toast('✅ تم حذف الامتحان');
+            if (gradingExamId === id) { gradeCard.style.display = 'none'; gradingExamId = null; }
+            await loadAll();
+        } catch (err) {
+            console.error(err);
+            toast('حصل خطأ في الحذف: ' + err.message, true);
+        } finally { showLoading(false); }
+    };
+
+    // ===== تصحيح وتسليمات =====
+    function fmtDate(ts) {
+        if (!ts) return '—';
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) +
+            ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    window.openGrading = async function (examId) {
+        const exam = allExams.find(x => x.id === examId);
+        if (!exam) return;
+        gradingExamId = examId;
+        gradeCard.style.display = '';
+        gradeTitle.innerHTML = '📊 تصحيح: ' + esc(exam.title || '');
+        gradeBox.innerHTML = '<div class="empty">جارِ التحميل...</div>';
+        gradeCard.scrollIntoView({ behavior: 'smooth' });
+
+        let key = {};
+        try {
+            const snap = await db.collection('exams').doc(examId).collection('answerKey').get();
+            snap.forEach(d => { key[d.id] = d.data(); });
+        } catch (e) { console.warn(e); }
+
+        let subs = [];
+        try {
+            const snap = await db.collection('submissions').where('examId', '==', examId).get();
+            snap.forEach(d => subs.push({ id: d.id, ...d.data() }));
+        } catch (e) {
+            console.error(e);
+            gradeBox.innerHTML = '<div class="empty">تعذر تحميل التسليمات: ' + esc(e.message) + '</div>';
+            return;
+        }
+
+        if (!subs.length) {
+            gradeBox.innerHTML = '<div class="empty">لسه محدش سلّم الامتحان ده.</div>';
+            return;
+        }
+
+        subs.sort((a, b) => (a.studentName || '').localeCompare(b.studentName || '', 'ar'));
+        const qs = exam.questions || [];
+        const total = totalPoints(qs);
+
+        gradeBox.innerHTML = subs.map(s => {
+            const answers = s.answers || {};
+            let auto = 0;
+            let rows = qs.map((q, i) => {
+                const ans = answers[q.id] || '';
+                if (q.type === 'mcq') {
+                    const correctId = key[q.id] ? key[q.id].correctOptionId : '';
+                    const ok = correctId && ans === correctId;
+                    if (ok) auto += qPoints(q);
+                    const correctText = (q.options || []).find(o => o.id === correctId);
+                    const ansText = (q.options || []).find(o => o.id === ans);
+                    return `<tr>
+                        <td>${i + 1}</td>
+                        <td>${esc((q.text || '').slice(0, 60))}</td>
+                        <td>${esc(ansText ? ansText.text : '—')}</td>
+                        <td>${esc(correctText ? correctText.text : '—')}</td>
+                        <td>${ok ? '<span class="badge ok">صح</span>' : '<span class="badge warn">غلط</span>'}</td>
+                    </tr>`;
+                }
+                const given = (s.essayScores && typeof s.essayScores[q.id] === 'number') ? s.essayScores[q.id] : '';
+                return `<tr>
+                    <td>${i + 1}</td>
+                    <td>${esc((q.text || '').slice(0, 60))}</td>
+                    <td colspan="2" style="max-width:320px;white-space:pre-wrap;">${esc(ans || '—')}</td>
+                    <td>
+                        <input type="number" min="0" max="${qPoints(q)}" value="${given}" placeholder="0"
+                               data-sub="${s.id}" data-q="${q.id}" data-max="${qPoints(q)}"
+                               style="width:70px;padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;">
+                        <span style="font-size:11.5px;color:var(--muted);">/ ${qPoints(q)}</span>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            const essayTotal = qs.filter(q => q.type === 'essay').reduce((sum, q) => {
+                const v = (s.essayScores && typeof s.essayScores[q.id] === 'number') ? s.essayScores[q.id] : 0;
+                return sum + v;
+            }, 0);
+            const shownFinal = (typeof s.finalScore === 'number') ? s.finalScore : auto + essayTotal;
+
+            return `
+            <div class="sub-card">
+                <div class="sub-head">
+                    <strong>${esc(s.studentName || 'طالب')}</strong>
+                    <span class="badge">${fmtDate(s.submittedAt)}</span>
+                    <span class="badge ${s.status === 'graded' ? 'ok' : 'warn'}">${s.status === 'graded' ? 'مصحّح' : 'في انتظار التصحيح'}</span>
+                    <span class="badge">الاختيار من متعدد: ${auto}</span>
+                    <span class="badge">الدرجة: ${shownFinal} / ${total}</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th>السؤال</th><th>إجابة الطالب</th><th>الصح</th><th>الدرجة</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+                <button class="btn btn-sm" style="margin-top:10px;" onclick="saveGrade('${s.id}','${examId}')">حفظ الدرجات</button>
+            </div>`;
+        }).join('');
+    };
+
+    window.saveGrade = async function (subId, examId) {
+        const exam = allExams.find(x => x.id === examId);
+        if (!exam) return;
+        const inputs = document.querySelectorAll('input[data-sub="' + subId + '"]');
+        const essayScores = {};
+        let essayTotal = 0;
+        inputs.forEach(inp => {
+            const max = parseInt(inp.dataset.max) || 0;
+            let v = parseInt(inp.value);
+            if (isNaN(v) || v < 0) v = 0;
+            if (v > max) v = max;
+            essayScores[inp.dataset.q] = v;
+            essayTotal += v;
+        });
+
+        let key = {};
+        try {
+            const snap = await db.collection('exams').doc(examId).collection('answerKey').get();
+            snap.forEach(d => { key[d.id] = d.data(); });
+        } catch (e) { console.warn(e); }
+
+        showLoading(true);
+        try {
+            const subDoc = await db.collection('submissions').doc(subId).get();
+            const s = subDoc.data() || {};
+            const answers = s.answers || {};
+            let auto = 0;
+            (exam.questions || []).forEach(q => {
+                if (q.type === 'mcq' && key[q.id] && answers[q.id] === key[q.id].correctOptionId) auto += qPoints(q);
+            });
+
+            await db.collection('submissions').doc(subId).update({
+                essayScores: essayScores,
+                autoScore: auto,
+                finalScore: auto + essayTotal,
+                status: 'graded',
+                gradedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                gradedBy: adminUser.uid
+            });
+            toast('✅ اتحفظت الدرجات');
+            await openGrading(examId);
+        } catch (e) {
+            console.error(e);
+            toast('حصل خطأ: ' + e.message, true);
+        } finally { showLoading(false); }
+    };
+
+    renderQuestions();
+
+</script>
+</body>
+</html>

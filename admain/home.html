@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>لوحة الأدمن | لميناهالك</title>
+    <link rel="icon" href="../images/logo.png" type="image/jpeg" />
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI','Poppins',system-ui,sans-serif; }
+        body { min-height:100vh; background:linear-gradient(145deg,#0f2027,#203a43,#2c5364); padding:2rem 1.2rem 3rem; }
+        .dashboard { max-width:1200px; width:100%; margin:0 auto; }
+        h1 { text-align:center; color:#fff; font-weight:700; font-size:2.3rem; text-shadow:0 5px 15px rgba(0,0,0,.3); margin-bottom:.6rem; }
+        .sub { text-align:center; color:#cfecf0; margin-bottom:2.4rem; font-size:1rem; }
+        .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.2rem; }
+        .card { background:rgba(255,255,255,.1); backdrop-filter:blur(12px); border-radius:1.6rem; padding:1.5rem 1.1rem 1.6rem; text-align:center; transition:all .3s ease; border:1px solid rgba(255,255,255,.2); cursor:pointer; box-shadow:0 15px 35px rgba(0,0,0,.2); }
+        .card:hover { transform:translateY(-8px); background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.5); }
+        .card .icon { font-size:3rem; margin-bottom:.6rem; }
+        .card h2 { color:#fff; font-size:1.25rem; margin-bottom:.5rem; }
+        .card p { color:#e0f2fe; font-size:.9rem; line-height:1.6; }
+        .settings { max-width:560px; margin:2.6rem auto 0; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:1.4rem; padding:1.4rem 1.6rem; }
+        .settings h3 { color:#fff; font-size:1.05rem; margin-bottom:.9rem; }
+        .settings label { display:block; color:#e0f2fe; font-size:.85rem; margin-bottom:.5rem; }
+        .settings input { width:100%; padding:.8rem 1rem; border-radius:12px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.9); font-size:.95rem; font-family:inherit; }
+        .settings button { margin-top:.9rem; width:100%; padding:.8rem; border:none; border-radius:12px; background:#fff; color:#1e3a4d; font-weight:800; cursor:pointer; font-family:inherit; }
+        .logout-btn { display:block; width:fit-content; margin:2.2rem auto 0; background:rgba(255,255,255,.2); border:1px solid #fff3; padding:.7rem 2rem; border-radius:3rem; color:#fff; font-weight:bold; cursor:pointer; transition:.2s; }
+        .logout-btn:hover { background:#c0392b; border-color:#c0392b; }
+        .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#fff; color:#1e3a4d; padding:12px 22px; border-radius:30px; font-weight:700; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.25); z-index:99; }
+        @media (max-width:700px){ .cards{gap:.9rem; grid-template-columns:1fr 1fr;} .card{padding:1.1rem .8rem;} h1{font-size:1.7rem;} }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="dashboard">
+    <h1>🌟 لوحة الأدمن</h1>
+    <div class="sub">انت المدرس الوحيد في المنصة، وكل حاجة بتتدار من هنا</div>
+
+    <div class="cards">
+        <div class="card" onclick="location.href='courses.html'">
+            <div class="icon">📚</div>
+            <h2>الكورسات</h2>
+            <p>إضافة كورس جديد، تعديل، أو حذف</p>
+        </div>
+        <div class="card" onclick="location.href='content.html'">
+            <div class="icon">📤</div>
+            <h2>رفع المحتوى</h2>
+            <p>فيديوهات، دروس، تدريبات وملفات</p>
+        </div>
+        <div class="card" onclick="location.href='exams.html'">
+            <div class="icon">📝</div>
+            <h2>الاختبارات</h2>
+            <p>اعمل امتحان بأسئلة اختيار من متعدد ومقالي</p>
+        </div>
+        <div class="card" onclick="location.href='active.html'">
+            <div class="icon">🎫</div>
+            <h2>تفعيل طالب</h2>
+            <p>تفعيل الطالب في كورس معين</p>
+        </div>
+        <div class="card" onclick="location.href='rev.html'">
+            <div class="icon">👥</div>
+            <h2>متابعة الطلاب</h2>
+            <p>الطلاب المشتركين، الفيديوهات اللي فتحوها، ودرجات الاختبارات</p>
+        </div>
+        <div class="card" onclick="location.href='prop.html'">
+            <div class="icon">📃</div>
+            <h2>الشكاوي والاقتراحات</h2>
+            <p>شكاوي الطلاب واقتراحاتهم</p>
+        </div>
+    </div>
+    <div class="logout-btn" onclick="logout()">تسجيل الخروج</div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDQ8LFihzOPueW0_FCgRF6uEiAMgn24sF8",
+        authDomain: "nemo-8d0c7.firebaseapp.com",
+        projectId: "nemo-8d0c7",
+        storageBucket: "nemo-8d0c7.firebasestorage.app",
+        messagingSenderId: "585101385202",
+        appId: "1:585101385202:web:fb703a536893fb4aaadf6b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // ===== حسابات الأدمن (المدرس الوحيد) =====
+    const ADMIN_EMAILS = [
+        "oh624762@gmail.com",
+        "lamenahalak@gmail.com",
+        "admain@gmail.com"
+    ];
+    function isAdminEmail(email) {
+        const e = (email || "").toLowerCase().trim();
+        return ADMIN_EMAILS.map(x => x.toLowerCase().trim()).includes(e);
+    }
+
+    // أي حد مش أدمن بيترجع لصفحة الدخول
+    function requireAdmin(callback) {
+        auth.onAuthStateChanged(async (user) => {
+            if (!user || !isAdminEmail(user.email)) {
+                sessionStorage.removeItem('adminLoggedIn');
+                sessionStorage.removeItem('adminEmail');
+                window.location.href = '../index.html';
+                return;
+            }
+            sessionStorage.setItem('adminLoggedIn', 'true');
+            sessionStorage.setItem('adminEmail', user.email);
+            const el = document.getElementById('adminEmail');
+            if (el) el.textContent = user.email;
+            try { await callback(user); } catch (e) { console.error(e); }
+        });
+    }
+
+    function logout() {
+        auth.signOut().finally(() => {
+            sessionStorage.removeItem('adminLoggedIn');
+            sessionStorage.removeItem('adminEmail');
+            window.location.href = '../index.html';
+        });
+    }
+
+    function toast(msg, isErr) {
+        const old = document.querySelector('.toast');
+        if (old) old.remove();
+        const d = document.createElement('div');
+        d.className = 'toast';
+        d.textContent = msg;
+        if (isErr) d.style.background = '#fbd9d6';
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 3500);
+    }
+
+    // اللوحة للأدمن بس: أي حد تاني بيترجع لصفحة الدخول
+    requireAdmin(async (user) => {
+        const el = document.getElementById('adminEmail');
+        if (el) el.textContent = user.email;
+    });
+</script>
+</body>
+</html>

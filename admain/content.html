@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفع المحتوى | لميناهالك</title>
+    <link rel="icon" href="../images/logo.png" type="image/jpeg" />
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+    :root{--primary:#2c4b64;--primary-dark:#1e3a4d;--bg:#eef4f9;--card:#fff;--text:#1a2c3e;--muted:#6b7280;--success:#16a34a;--danger:#e74c3c;--border:#e2edf2;--sidebar-w:270px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--primary-dark),var(--primary));color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 20px;position:fixed;right:0;top:0;bottom:0;}
+    .profile-pic{width:100px;height:100px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:4px solid rgba(255,255,255,.4);margin-bottom:14px;}
+    .profile-pic svg{width:60px;height:60px;fill:#9ca3af;}
+    .teacher-name{font-size:18px;font-weight:700;margin-bottom:4px;text-align:center;}
+    .teacher-email{font-size:12px;color:rgba(255,255,255,.75);margin-bottom:26px;text-align:center;word-break:break-all;}
+    .nav-links{width:100%;display:flex;flex-direction:column;gap:8px;margin-bottom:auto;}
+    .nav-links a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);padding:11px 14px;border-radius:10px;font-size:14px;font-weight:600;transition:.2s;}
+    .nav-links a:hover{background:rgba(255,255,255,.22);}
+    .nav-links a.active{background:rgba(255,255,255,.3);}
+    .logout-btn{width:100%;margin-top:20px;padding:12px;border:none;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit;}
+    .logout-btn:hover{background:rgba(255,255,255,.3);}
+    .main{margin-right:var(--sidebar-w);flex:1;padding:30px 34px 60px;}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+    .topbar h1{font-size:23px;}
+    .card{background:var(--card);border-radius:18px;padding:22px 24px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.04);margin-bottom:24px;}
+    .card h2{font-size:17px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+    .form-group label{font-size:13px;font-weight:700;}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;font-size:15px;border:1.5px solid var(--border);border-radius:12px;outline:none;font-family:inherit;background:#fff;color:var(--text);}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 4px 12px rgba(44,75,100,.1);}
+    .form-group textarea{min-height:90px;resize:vertical;}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .hint{font-size:12px;color:var(--muted);line-height:1.7;}
+    .btn{background:var(--primary);color:#fff;border:none;padding:12px 24px;border-radius:30px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+    .btn:hover{background:var(--primary-dark);}
+    .btn:disabled{opacity:.6;cursor:not-allowed;}
+    .btn-sm{padding:7px 14px;border-radius:9px;font-size:13px;}
+    .btn-danger{background:#fdeceb;color:var(--danger);}
+    .btn-danger:hover{background:#fbd9d6;}
+    .btn-edit{background:#eef2ff;color:var(--primary);}
+    .btn-ghost{background:#f1f5f9;color:var(--muted);}
+    table{width:100%;border-collapse:collapse;font-size:14px;}
+    th,td{padding:11px 10px;text-align:right;border-bottom:1px solid var(--border);vertical-align:middle;}
+    th{background:#f6fafd;font-size:12px;color:var(--muted);font-weight:700;}
+    .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#eef2ff;color:var(--primary);white-space:nowrap;}
+    .empty{text-align:center;padding:34px;color:var(--muted);}
+    .table-wrap{overflow-x:auto;}
+    .loading-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(3px);z-index:9999;display:flex;align-items:center;justify-content:center;}
+    .spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,.5);border-top:5px solid var(--primary);border-radius:50%;animation:spin 1s linear infinite;}
+    @keyframes spin{100%{transform:rotate(360deg);}}
+    .toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:10000;background:var(--primary);color:#fff;padding:12px 24px;border-radius:30px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90%;text-align:center;}
+    .toast.err{background:#c0392b;}
+    #imagePreview{max-width:100%;max-height:200px;border-radius:12px;margin-top:10px;display:none;}
+    .type-options{display:flex;flex-wrap:wrap;gap:10px;}
+    .type-option{display:flex;align-items:center;gap:6px;padding:9px 14px;border:1.5px solid var(--border);border-radius:30px;cursor:pointer;font-size:13px;font-weight:600;background:#fff;}
+    .type-option.active{border-color:var(--primary);background:#eef4f9;color:var(--primary);}
+    .type-option input{display:none;}
+    .checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding-top:8px;}
+    @media(max-width:768px){body{flex-direction:column;}.sidebar{position:relative;width:100%;min-height:auto;}.main{margin-right:0;padding:18px;}.row-2{grid-template-columns:1fr;}}
+    
+    .nav-links a .icon { width: 22px; text-align: center; font-size: 17px; display: inline-block; }
+  </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="profile-pic">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+        </div>
+        <div class="teacher-name">لوحة الأدمن</div>
+        <div class="teacher-email" id="adminEmail"></div>
+        <nav class="nav-links">
+            <a href="home.html"><span class="icon">🏠</span> الرئيسية</a>
+            <a href="courses.html"><span class="icon">📚</span> الكورسات</a>
+            <a href="content.html" class="active"><span class="icon">📤</span> رفع المحتوى</a>
+            <a href="exams.html"><span class="icon">📝</span> الاختبارات</a>
+            <a href="active.html"><span class="icon">🎫</span> تفعيل طلاب</a>
+            <a href="rev.html"><span class="icon">👥</span> متابعة الطلاب</a>
+            <a href="prop.html"><span class="icon">📃</span> الشكاوي والاقتراحات</a>
+        </nav>
+        <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <h1>رفع المحتوى</h1>
+        </div>
+
+        <div class="card">
+            <h2>إضافة محاضرة</h2>
+            <form id="lectureForm">
+                <div class="row-2">
+                    <div class="form-group">
+                        <label for="lecCourseSelect">الكورس *</label>
+                        <select id="lecCourseSelect" required>
+                            <option value="">-- اختر الكورس --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="lecOrder">ترتيب المحاضرة *</label>
+                        <input type="number" id="lecOrder" min="1" value="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="lecTitle">عنوان المحاضرة *</label>
+                    <input type="text" id="lecTitle" placeholder="مثال: المحاضرة الأولى - الحركة" required>
+                </div>
+                <div class="form-group">
+                    <label for="lecDesc">وصف قصير (اختياري)</label>
+                    <input type="text" id="lecDesc" placeholder="سطر واحد يوضح المحاضرة">
+                </div>
+                <button type="submit" class="btn" id="lecSubmitBtn">إضافة المحاضرة</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>إضافة فيديو / درس / ملف</h2>
+            <form id="contentForm">
+                <div class="form-group">
+                    <label for="courseSelect">الكورس *</label>
+                    <select id="courseSelect" required>
+                        <option value="">-- اختر الكورس --</option>
+                    </select>
+                    <div class="hint" id="noCoursesHint" style="display:none;color:#c0392b;">
+                        مفيش كورسات لسه. اعمل كورس الأول من صفحة «الكورسات».
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="stageSelect">الصف الدراسي *</label>
+                    <select id="stageSelect" required>
+                        <option value="">اختار الصف</option>
+                        <option value="primary4">الصف الرابع الابتدائي</option>
+                        <option value="primary5">الصف الخامس الابتدائي</option>
+                        <option value="primary6">الصف السادس الابتدائي</option>
+                        <option value="prep1">الصف الأول الإعدادي</option>
+                        <option value="prep2">الصف الثاني الإعدادي</option>
+                        <option value="prep3">الصف الثالث الإعدادي</option>
+                        <option value="secondary1">الصف الأول الثانوي</option>
+                        <option value="secondary2">الصف الثاني الثانوي</option>
+                        <option value="secondary3">الصف الثالث الثانوي</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="lectureSelect">المحاضرة (اختياري)</label>
+                    <select id="lectureSelect">
+                        <option value="">بدون محاضرة</option>
+                    </select>
+                    <div class="hint">اختر المحاضرة اللي العنصر ده جواها. لو سبته فاضي، هيظهر للطالب تحت «محتوى الكورس».</div>
+                </div>
+
+                <div class="form-group">
+                    <label>نوع المحتوى *</label>
+                    <div class="type-options" id="typeOptions">
+                        <label class="type-option active"><input type="radio" name="contentType" value="lesson" checked> فيديو شرح</label>
+                        <label class="type-option"><input type="radio" name="contentType" value="exercise"> تدريب</label>
+                        <label class="type-option"><input type="radio" name="contentType" value="exam"> اختبار</label>
+                        <label class="type-option"><input type="radio" name="contentType" value="file"> ملف</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contentTitle">العنوان *</label>
+                    <input type="text" id="contentTitle" placeholder="مثال: الدرس الأول - مقدمة" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contentDuration">المدة (بالدقائق)</label>
+                    <input type="number" id="contentDuration" min="0" placeholder="0" style="max-width:220px;">
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-row" style="padding-top:0;align-self:flex-start;white-space:nowrap;"><input type="checkbox" id="isFreeCheckbox"> متاح مجانًا للجميع (بدون اشتراك)</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="directUrl">رابط المحتوى *</label>
+                    <input type="text" id="directUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+                    <div class="hint">
+                        حط رابط يوتيوب أو جوجل درايف. الفيديو بيشتغل جوه المنصة على طول.<br>
+                        لينك يوتيوب عادي زي <span dir="ltr">https://www.youtube.com/watch?v=xxxx</span> أو لينك درايف <span dir="ltr">https://drive.google.com/file/d/xxxx/view</span>.
+                    </div>
+                    <div class="hint" id="urlStatus" style="font-weight:700;"></div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">حفظ المحتوى</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>المحتوى المرفوع <span class="badge" id="countBadge">0</span></h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الكورس</th>
+                            <th>الصف</th>
+                            <th>النوع</th>
+                            <th>العنوان</th>
+                            <th>المحاضرة</th>
+                            <th>المدة</th>
+                            <th>مجاني</th>
+                            <th>الرابط</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contentBody">
+                        <tr><td colspan="9" class="empty">جارِ التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDQ8LFihzOPueW0_FCgRF6uEiAMgn24sF8",
+        authDomain: "nemo-8d0c7.firebaseapp.com",
+        projectId: "nemo-8d0c7",
+        storageBucket: "nemo-8d0c7.firebasestorage.app",
+        messagingSenderId: "585101385202",
+        appId: "1:585101385202:web:fb703a536893fb4aaadf6b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    function showLoading(show) {
+        let el = document.querySelector('.loading-overlay');
+        if (show) {
+            if (el) return;
+            const d = document.createElement('div');
+            d.className = 'loading-overlay';
+            d.innerHTML = '<div class="spinner"></div>';
+            document.body.appendChild(d);
+        } else if (el) { el.remove(); }
+    }
+
+    function toast(msg, isErr) {
+        const old = document.querySelector('.toast');
+        if (old) old.remove();
+        const d = document.createElement('div');
+        d.className = 'toast' + (isErr ? ' err' : '');
+        d.textContent = msg;
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 3500);
+    }
+
+    function esc(s) {
+        return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ===== حسابات الأدمن (المدرس الوحيد) =====
+    const ADMIN_EMAILS = [
+        "oh624762@gmail.com",
+        "lamenahalak@gmail.com",
+        "admain@gmail.com"
+    ];
+    function isAdminEmail(email) {
+        const e = (email || "").toLowerCase().trim();
+        return ADMIN_EMAILS.map(x => x.toLowerCase().trim()).includes(e);
+    }
+
+    // أي حد مش أدمن بيترجع لصفحة الدخول
+    function requireAdmin(callback) {
+        auth.onAuthStateChanged(async (user) => {
+            if (!user || !isAdminEmail(user.email)) {
+                sessionStorage.removeItem('adminLoggedIn');
+                sessionStorage.removeItem('adminEmail');
+                window.location.href = '../index.html';
+                return;
+            }
+            sessionStorage.setItem('adminLoggedIn', 'true');
+            sessionStorage.setItem('adminEmail', user.email);
+            try { await callback(user); } catch (e) { console.error(e); }
+        });
+    }
+
+    let adminUser = null;
+    let allCourses = [];
+    let allLectures = [];
+    let allLessons = [];
+
+    const form = document.getElementById('contentForm');
+    const courseSelect = document.getElementById('courseSelect');
+    const lecCourseSelect = document.getElementById('lecCourseSelect');
+    const lectureSelect = document.getElementById('lectureSelect');
+    const lectureForm = document.getElementById('lectureForm');
+    const lecSubmitBtn = document.getElementById('lecSubmitBtn');
+    const stageSelect = document.getElementById('stageSelect');
+    const noCoursesHint = document.getElementById('noCoursesHint');
+    const submitBtn = document.getElementById('submitBtn');
+    const contentBody = document.getElementById('contentBody');
+    const countBadge = document.getElementById('countBadge');
+    const directUrlInput = document.getElementById('directUrl');
+    const urlStatus = document.getElementById('urlStatus');
+
+    const TYPE_LABEL = { lesson: 'فيديو', exercise: 'تدريب', exam: 'اختبار', file: 'ملف' };
+    const GRADES = {
+        primary4: 'الصف الرابع الابتدائي', primary5: 'الصف الخامس الابتدائي', primary6: 'الصف السادس الابتدائي',
+        prep1: 'الصف الأول الإعدادي', prep2: 'الصف الثاني الإعدادي', prep3: 'الصف الثالث الإعدادي',
+        secondary1: 'الصف الأول الثانوي', secondary2: 'الصف الثاني الثانوي', secondary3: 'الصف الثالث الثانوي'
+    };
+
+    document.querySelectorAll('.type-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+            document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+            opt.querySelector('input').checked = true;
+        });
+    });
+
+    // يطمنه إن الرابط اللي حطه هيتشغل صح
+    directUrlInput.addEventListener('input', () => {
+        const v = directUrlInput.value.trim();
+        if (!v) { urlStatus.textContent = ''; return; }
+        if (/youtu\.?be|youtube\.com/i.test(v)) {
+            urlStatus.textContent = 'رابط يوتيوب ✔';
+            urlStatus.style.color = '#16a34a';
+        } else if (/drive\.google\.com/i.test(v)) {
+            urlStatus.textContent = 'رابط جوجل درايف ✔';
+            urlStatus.style.color = '#16a34a';
+        } else if (/vimeo\.com/i.test(v)) {
+            urlStatus.textContent = 'رابط فيميو ✔';
+            urlStatus.style.color = '#16a34a';
+        } else if (/^https?:\/\//i.test(v)) {
+            urlStatus.textContent = 'رابط عادي (مش يوتيوب/درايف) - اتأكد إنه بيفتح في المتصفح';
+            urlStatus.style.color = '#f59e0b';
+        } else {
+            urlStatus.textContent = 'الرابط لازم يبدأ بـ https://';
+            urlStatus.style.color = '#c0392b';
+        }
+    });
+
+    requireAdmin(async (user) => {
+        adminUser = user;
+        await loadCourses();
+        await loadLectures();
+        await loadLessons();
+    });
+
+    async function loadCourses() {
+        const snap = await db.collection('courses').get();
+        allCourses = [];
+        snap.forEach(d => allCourses.push({ id: d.id, ...d.data() }));
+        allCourses.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
+
+        if (!allCourses.length) {
+            noCoursesHint.style.display = 'block';
+            courseSelect.innerHTML = '<option value="">-- لا يوجد كورسات --</option>';
+            return;
+        }
+        const courseOpts = '<option value="">-- اختر الكورس --</option>' +
+            allCourses.map(c => `<option value="${esc(c.id)}">${esc(c.title || 'بدون اسم')}</option>`).join('');
+        courseSelect.innerHTML = courseOpts;
+        lecCourseSelect.innerHTML = courseOpts;
+        noCoursesHint.style.display = 'none';
+    }
+
+    // ===== المحاضرات =====
+    async function loadLectures() {
+        try {
+            const snap = await db.collection('lectures').get();
+            allLectures = [];
+            snap.forEach(d => allLectures.push({ id: d.id, ...d.data() }));
+            allLectures.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+        } catch (e) {
+            console.warn('تعذر تحميل المحاضرات:', e);
+            allLectures = [];
+        }
+    }
+
+    function lecturesOfCourse(courseId) {
+        return allLectures.filter(l => l.courseId === courseId)
+            .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+    }
+
+    function lectureName(lectureId) {
+        const l = allLectures.find(x => x.id === lectureId);
+        return l ? (l.title || 'محاضرة') : '';
+    }
+
+    function fillLectureSelect() {
+        const list = lecturesOfCourse(courseSelect.value);
+        lectureSelect.innerHTML = '<option value="">بدون محاضرة</option>' +
+            list.map(l => `<option value="${esc(l.id)}">${esc((l.order ? l.order + '. ' : '') + (l.title || 'محاضرة'))}</option>`).join('');
+    }
+
+    courseSelect.addEventListener('change', () => {
+        const course = allCourses.find(c => c.id === courseSelect.value);
+        stageSelect.value = course && GRADES[course.grade] ? course.grade : '';
+        fillLectureSelect();
+    });
+
+    function courseName(id) {
+        const c = allCourses.find(x => x.id === id);
+        return c ? (c.title || 'بدون اسم') : 'كورس محذوف';
+    }
+
+    async function loadLessons() {
+        showLoading(true);
+        try {
+            const snap = await db.collection('lessons').get();
+            allLessons = [];
+            snap.forEach(d => allLessons.push({ id: d.id, ...d.data() }));
+            allLessons.sort((a, b) => (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) -
+                                      (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0));
+            renderLessons();
+        } catch (e) {
+            console.error(e);
+            contentBody.innerHTML = `<tr><td colspan="9" class="empty">حصل خطأ في التحميل: ${esc(e.message)}</td></tr>`;
+        } finally { showLoading(false); }
+    }
+
+    // خلية المحاضرة: قائمة بتنقل العنصر لمحاضرة تانية من غير ما تعيد كتابته
+    function lectureCell(lesson) {
+        const list = lecturesOfCourse(lesson.courseId);
+        if (!list.length) return '<span class="badge">بدون محاضرة</span>';
+        const current = list.some(l => l.id === lesson.lectureId) ? lesson.lectureId : '';
+        return `<select onchange="moveLesson('${esc(lesson.id)}', this.value)" style="padding:6px 8px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;font-size:12.5px;max-width:170px;">
+            <option value="" ${current === '' ? 'selected' : ''}>بدون محاضرة</option>
+            ${list.map(l => `<option value="${esc(l.id)}" ${current === l.id ? 'selected' : ''}>${esc((l.order ? l.order + '. ' : '') + (l.title || 'محاضرة'))}</option>`).join('')}
+        </select>`;
+    }
+
+    window.moveLesson = async function (lessonId, lectureId) {
+        try {
+            await db.collection('lessons').doc(lessonId).update({ lectureId: lectureId || '' });
+            toast('تم نقل العنصر');
+            await loadLessons();
+        } catch (e) {
+            console.error(e);
+            toast('تعذر النقل: ' + e.message, true);
+            await loadLessons();
+        }
+    };
+
+    function renderLessons() {
+        countBadge.textContent = allLessons.length;
+        if (!allLessons.length) {
+            contentBody.innerHTML = '<tr><td colspan="9" class="empty">لسه مفيش محتوى مرفوع</td></tr>';
+            return;
+        }
+        contentBody.innerHTML = allLessons.map(l => {
+            const url = l.mediaUrl || '';
+            const short = url.length > 30 ? url.slice(0, 27) + '...' : url;
+            return `
+            <tr>
+                <td><strong>${esc(courseName(l.courseId))}</strong></td>
+                <td><span class="badge">${esc(GRADES[l.grade] || 'غير محدد')}</span></td>
+                <td><span class="badge">${esc(TYPE_LABEL[l.contentType] || l.contentType || '—')}</span></td>
+                <td>${esc(l.title || '—')}</td>
+                <td>${lectureCell(l)}</td>
+                <td>${l.duration ? l.duration + ' د' : '—'}</td>
+                <td>${l.isFree ? '✔' : '—'}</td>
+                <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(short)}</a>` : '—'}</td>
+                <td><button class="btn btn-sm btn-danger" onclick="removeLesson('${l.id}')">حذف</button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ===== إضافة محاضرة =====
+    lectureForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const courseId = lecCourseSelect.value;
+        const order = parseInt(document.getElementById('lecOrder').value) || 1;
+        const title = document.getElementById('lecTitle').value.trim();
+        const description = document.getElementById('lecDesc').value.trim();
+
+        if (!courseId) { toast('اختر الكورس الأول', true); return; }
+        if (!title) { toast('اكتب عنوان المحاضرة', true); return; }
+        if (!adminUser) { toast('استنى لحظة وحاول تاني', true); return; }
+
+        lecSubmitBtn.disabled = true;
+        showLoading(true);
+        try {
+            await db.collection('lectures').add({
+                courseId: courseId,
+                order: order,
+                title: title,
+                description: description,
+                teacherId: adminUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            toast('تمت إضافة المحاضرة');
+            document.getElementById('lecTitle').value = '';
+            document.getElementById('lecDesc').value = '';
+            document.getElementById('lecOrder').value = order + 1;
+            await loadLectures();
+            if (courseSelect.value === courseId) fillLectureSelect();
+            await loadLessons();
+        } catch (err) {
+            console.error(err);
+            toast('حصل خطأ: ' + err.message, true);
+        } finally {
+            lecSubmitBtn.disabled = false;
+            showLoading(false);
+        }
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const courseId = courseSelect.value;
+        const grade = stageSelect.value;
+        const contentType = document.querySelector('input[name="contentType"]:checked').value;
+        const title = document.getElementById('contentTitle').value.trim();
+        const duration = parseInt(document.getElementById('contentDuration').value) || 0;
+        const isFree = document.getElementById('isFreeCheckbox').checked;
+        const mediaUrl = directUrlInput.value.trim();
+        const lectureId = lectureSelect.value;
+
+        if (!courseId) { toast('اختر الكورس الأول', true); return; }
+        if (!GRADES[grade]) { toast('اختار الصف الدراسي', true); return; }
+        if (!title) { toast('اكتب عنوان المحتوى', true); return; }
+        if (!mediaUrl) { toast('حط رابط المحتوى', true); return; }
+        if (!/^https?:\/\//i.test(mediaUrl)) { toast('الرابط لازم يبدأ بـ https://', true); return; }
+        if (!adminUser) { toast('استنى لحظة وحاول تاني', true); return; }
+
+        submitBtn.disabled = true;
+        showLoading(true);
+        try {
+            const existing = await db.collection('lessons').where('courseId', '==', courseId).get();
+
+            await db.collection('lessons').add({
+                courseId: courseId,
+                grade: grade,
+                teacherId: adminUser.uid,
+                contentType: contentType,
+                title: title,
+                duration: duration,
+                isFree: isFree,
+                lectureId: lectureId,
+                mediaUrl: mediaUrl,
+                order: existing.size + 1,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            await db.collection('courses').doc(courseId).update({
+                totalLessons: firebase.firestore.FieldValue.increment(1)
+            });
+
+            toast('تم إضافة المحتوى');
+            form.reset();
+            lectureSelect.innerHTML = '<option value="">بدون محاضرة</option>';
+            urlStatus.textContent = '';
+            document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
+            document.querySelector('.type-option').classList.add('active');
+            document.querySelector('input[name="contentType"][value="lesson"]').checked = true;
+            await loadCourses();
+            await loadLessons();
+        } catch (err) {
+            console.error(err);
+            toast('حصل خطأ: ' + err.message, true);
+        } finally {
+            submitBtn.disabled = false;
+            showLoading(false);
+        }
+    });
+
+    window.removeLesson = async function (id) {
+        const l = allLessons.find(x => x.id === id);
+        if (!confirm('حذف "' + (l ? l.title : 'المحتوى') + '"؟')) return;
+        showLoading(true);
+        try {
+            await db.collection('lessons').doc(id).delete();
+            if (l && l.courseId) {
+                await db.collection('courses').doc(l.courseId).update({
+                    totalLessons: firebase.firestore.FieldValue.increment(-1)
+                });
+            }
+            toast('تم الحذف');
+            await loadCourses();
+            await loadLessons();
+        } catch (e) {
+            console.error(e);
+            toast('حصل خطأ في الحذف: ' + e.message, true);
+        } finally { showLoading(false); }
+    };
+</script>
+</body>
+</html>

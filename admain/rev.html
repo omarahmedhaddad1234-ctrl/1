@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لميناهالك | لوحة التحكم</title>
+
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background: #f1f6fa;
+      min-height: 100vh;
+      color: #1e2f40;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #1a3348, #0f2537);
+      color: #fff;
+      min-height: 100vh;
+      padding: 30px 18px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      box-shadow: -4px 0 15px rgba(0,0,0,0.08);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar .brand {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 32px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding-bottom: 18px;
+    }
+    .sidebar .brand i {
+      margin-left: 8px;
+      color: #7fb9f0;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      color: #e1edf7;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: 0.2s;
+      background: transparent;
+      cursor: pointer;
+    }
+    .nav-links a i {
+      width: 22px;
+      font-size: 18px;
+      color: #8bb4d9;
+    }
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.12);
+      transform: translateX(-4px);
+    }
+    .nav-links a.active-link {
+      background: rgba(255,255,255,0.18);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .nav-links a.active-link i {
+      color: #ffd966;
+    }
+
+    .main {
+      margin-right: 280px;
+      flex: 1;
+      padding: 35px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+    .topbar h1 {
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .topbar h1 i {
+      color: #2a6b9c;
+      margin-left: 8px;
+    }
+    .topbar .sub {
+      color: #5b6f82;
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      border: 1px solid #e2eaf2;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .stat-card .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a3f5c;
+    }
+    .stat-card .label {
+      color: #6b7f93;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 24px;
+      background: #fff;
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 1px solid #dce7f0;
+    }
+    .filter-row input {
+      padding: 10px 16px;
+      border-radius: 30px;
+      border: 1px solid #d0dde9;
+      background: #f7fafd;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f3b55;
+      outline: none;
+      transition: 0.15s;
+      flex: 1;
+      min-width: 180px;
+    }
+    .filter-row input:focus {
+      border-color: #3d7eb3;
+      box-shadow: 0 0 0 3px rgba(61, 126, 179, 0.12);
+    }
+    .filter-row .badge-count {
+      background: #0f2c42;
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-right: auto;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+      margin-top: 6px;
+    }
+
+    .user-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 20px 22px 18px;
+      border: 1px solid #e5eef6;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .user-card:hover {
+      border-color: #b9d1e8;
+      box-shadow: 0 8px 20px rgba(0, 30, 60, 0.06);
+      transform: translateY(-3px);
+    }
+
+    .user-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .user-avatar.teacher {
+      background: #1a5fb4;
+    }
+    .user-avatar.student {
+      background: #16a34a;
+    }
+    .user-avatar.course {
+      background: #b45309;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+    .user-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0d2a44;
+    }
+    .user-email {
+      font-size: 13px;
+      color: #4b6a88;
+      word-break: break-all;
+    }
+    .user-role {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 40px;
+    }
+    .user-role.teacher-role {
+      background: #dbeafe;
+      color: #1a5fb4;
+    }
+    .user-role.student-role {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .user-role.course-role {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .user-preview {
+      font-size: 13px;
+      color: #6b7f93;
+      margin-top: 4px;
+    }
+    .user-preview i {
+      margin-left: 4px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: #6f8aa8;
+      background: #f6faff;
+      border-radius: 48px;
+      border: 2px dashed #d3e0ee;
+    }
+    .empty-state i {
+      font-size: 2.8rem;
+      margin-bottom: 14px;
+      opacity: 0.5;
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 28px;
+      padding: 32px 36px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: modalFade 0.25s ease;
+    }
+    @keyframes modalFade {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #eef4f9;
+    }
+    .modal-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0d2a44;
+    }
+    .modal-header h2 i {
+      margin-left: 10px;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: #8aa0b5;
+      cursor: pointer;
+      transition: 0.15s;
+      padding: 0 8px;
+    }
+    .modal-close:hover {
+      color: #dc2626;
+      transform: rotate(90deg);
+    }
+
+    .modal-body .info-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .modal-body .info-row .label {
+      font-weight: 600;
+      color: #1f3b55;
+      min-width: 90px;
+    }
+    .modal-body .info-row .value {
+      color: #2d4b6b;
+    }
+
+    .modal-body .courses-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e8eef5;
+    }
+    .modal-body .courses-section .section-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: #1f3b55;
+      margin-bottom: 10px;
+    }
+    .modal-body .courses-section .course-item {
+      background: #f7fafd;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      border: 1px solid #e8eef5;
+    }
+    .modal-body .courses-section .course-item .c-title {
+      font-weight: 600;
+      color: #0d2a44;
+    }
+    .modal-body .courses-section .course-item .c-meta {
+      color: #4b6a88;
+      font-size: 13px;
+    }
+    .modal-body .courses-section .course-item .c-meta i {
+      margin-left: 4px;
+    }
+    .modal-body .courses-section .no-courses {
+      color: #8aa0b5;
+      font-style: italic;
+      font-size: 14px;
+    }
+
+    .modal-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #eef4f9;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .btn-danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #edf2f7;
+      color: #1f3b55;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.15s;
+    }
+    .btn-secondary:hover {
+      background: #dce4ed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a3348;
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 60px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 99999;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .toast.show { opacity: 1; }
+    .toast.error { background: #b91c1c; }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(3px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid rgba(255,255,255,0.4);
+      border-top: 5px solid #1f3b55;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        min-height: auto;
+        padding: 18px;
+      }
+      .main { margin-right: 0; padding: 20px; }
+      body { flex-direction: column; }
+      .filter-row { border-radius: 24px; padding: 14px; }
+      .modal-box { padding: 24px; }
+    }
+  
+    /* ===== متابعة الطلاب ===== */
+    .st-list { display: flex; flex-direction: column; gap: 16px; }
+    .st-list .user-card { cursor: default; }
+    .st-toggle { margin-right: auto; background: #eef4fb; border: 1px solid #d6e4f2; color: #1a3f5c; font-weight: 700; font-size: 13px; padding: 9px 16px; border-radius: 30px; cursor: pointer; font-family: inherit; }
+    .st-toggle:hover { background: #e2eefb; }
+    .st-panel { margin-top: 16px; border-top: 1px dashed #dbe6f0; padding-top: 16px; }
+    .st-course { background: #f8fbfe; border: 1px solid #e3ecf5; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+    .st-course-head { font-weight: 800; color: #12324c; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .st-mini { font-weight: 600; font-size: 12px; color: #6b7f93; background: #fff; border: 1px solid #e3ecf5; border-radius: 20px; padding: 3px 10px; }
+    .st-lect { margin-top: 10px; padding-right: 10px; border-right: 3px solid #dbe9f6; }
+    .st-lect-title { font-size: 13px; font-weight: 700; color: #3d6b93; margin: 8px 0 6px; }
+    .st-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 10px; border-radius: 10px; margin-bottom: 5px; background: #fff; border: 1px solid #edf3f9; }
+    .st-item.ok { border-color: #c9ecd8; background: #f4fdf8; }
+    .st-item .st-name { flex: 1; color: #173753; font-weight: 600; }
+    .st-item .st-when { font-size: 11px; color: #8aa0b4; }
+    .st-badge { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    .st-badge.done { background: #dcfce7; color: #15803d; }
+    .st-badge.wait { background: #fef3c7; color: #b45309; }
+    .st-badge.none { background: #f1f5f9; color: #64748b; }
+    .st-exam-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #edf3f9; margin-bottom: 6px; }
+    .st-exam-row .st-name { flex: 1; font-weight: 600; color: #173753; }
+    .st-note { font-size: 13px; color: #6b7f93; padding: 8px 4px; }
+
+    .nav-links a .icon { width: 22px; text-align: center; font-size: 17px; display: inline-block; }
+    .brand .icon { color: #7fb9f0; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand"><span class="icon">👥</span> لميناهالك</div>
+    <nav class="nav-links">
+      <a href="home.html">
+        <span class="icon">🏠</span> الرئيسية
+      </a>
+      <a href="courses.html">
+        <span class="icon">📚</span> الكورسات
+      </a>
+      <a href="content.html">
+        <span class="icon">📤</span> رفع المحتوى
+      </a>
+      <a href="exams.html">
+        <span class="icon">📝</span> الاختبارات
+      </a>
+      <a href="active.html">
+        <span class="icon">🎫</span> تفعيل طلاب
+      </a>
+      <a class="active-link" href="rev.html">
+        <span class="icon">👥</span> متابعة الطلاب
+      </a>
+      <a href="prop.html">
+        <span class="icon">📃</span> الشكاوي والاقتراحات
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1><span class="icon">👥</span> متابعة الطلاب</h1>
+        <div class="sub">الطلاب المشتركين بس — كل فيديو فتحوه، واللي لسه ما فتحوه، ودرجات الاختبارات</div>
+      </div>
+      <div class="sub" id="adminEmail"></div>
+    </div>
+
+    <div class="stats" id="statsRow"></div>
+
+    <div class="filter-row">
+      <input type="text" id="searchInput" placeholder="🔍 ابحث بالاسم أو الإيميل..." />
+      <select id="courseFilter" style="padding:10px 16px;border-radius:30px;border:1px solid #d0dde9;background:#f7fafd;font-size:14px;font-weight:600;color:#1f3b55;font-family:inherit;outline:none;min-width:180px;"></select>
+      <div class="badge-count" id="countPill">0 طالب</div>
+    </div>
+
+    <div class="st-list" id="cards"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQ8LFihzOPueW0_FCgRF6uEiAMgn24sF8",
+      authDomain: "nemo-8d0c7.firebaseapp.com",
+      projectId: "nemo-8d0c7",
+      storageBucket: "nemo-8d0c7.firebasestorage.app",
+      messagingSenderId: "585101385202",
+      appId: "1:585101385202:web:fb703a536893fb4aaadf6b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const ADMIN_EMAILS = [
+      "oh624762@gmail.com",
+      "lamenahalak@gmail.com",
+      "admain@gmail.com"
+    ];
+    function isAdminEmail(email) {
+      const e = (email || "").toLowerCase().trim();
+      return ADMIN_EMAILS.map(x => x.toLowerCase().trim()).includes(e);
+    }
+    function requireAdmin(callback) {
+      auth.onAuthStateChanged(async (user) => {
+        if (!user || !isAdminEmail(user.email)) {
+          sessionStorage.removeItem('adminLoggedIn');
+          sessionStorage.removeItem('adminEmail');
+          window.location.href = '../index.html';
+          return;
+        }
+        sessionStorage.setItem('adminLoggedIn', 'true');
+        sessionStorage.setItem('adminEmail', user.email);
+        const el = document.getElementById('adminEmail');
+        if (el) el.textContent = user.email;
+        try { await callback(user); } catch (e) { console.error(e); }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      if (isError) t.style.background = '#fbd9d6';
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+    function showLoading(on) {
+      const o = document.getElementById('loadingOverlay');
+      if (o) o.style.display = on ? 'flex' : 'none';
+    }
+    function getInitials(name) {
+      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '?';
+      if (parts.length === 1) return parts[0].charAt(0);
+      return parts[0].charAt(0) + parts[1].charAt(0);
+    }
+    function fmtDate(ts) {
+      if (!ts) return '';
+      let d;
+      if (ts.toDate) d = ts.toDate();
+      else if (typeof ts === 'number') d = new Date(ts);
+      else if (ts.seconds) d = new Date(ts.seconds * 1000);
+      else d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
+    }
+
+    let allStudents = [], allCourses = [], allEnrollments = [], allLectures = [], allLessons = [], allExams = [];
+    const courseIndex = {};
+    const cache = {};
+    const openNow = new Set();
+    const cardsEl = document.getElementById('cards');
+
+    const TYPE_LABEL = { lesson: 'فيديو', exercise: 'تدريب', exam: 'اختبار', file: 'ملف' };
+
+    async function loadAll() {
+      showLoading(true);
+      try {
+        const [uSnap, cSnap, lSnap, iSnap, eSnap, enSnap] = await Promise.all([
+          db.collection('users').get(),
+          db.collection('courses').get(),
+          db.collection('lectures').get(),
+          db.collection('lessons').get(),
+          db.collection('exams').get(),
+          db.collection('enrollments').where('status', '==', 'active').get()
+        ]);
+
+        allStudents = [];
+        uSnap.forEach(d => {
+          const v = d.data();
+          if (v.role === 'student') allStudents.push({ id: d.id, ...v });
+        });
+        allStudents.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+
+        allCourses = [];
+        cSnap.forEach(d => allCourses.push({ id: d.id, ...d.data() }));
+
+        allLectures = [];
+        lSnap.forEach(d => allLectures.push({ id: d.id, ...d.data() }));
+
+        allLessons = [];
+        iSnap.forEach(d => allLessons.push({ id: d.id, ...d.data() }));
+
+        allExams = [];
+        eSnap.forEach(d => allExams.push({ id: d.id, ...d.data() }));
+
+        allEnrollments = [];
+        enSnap.forEach(d => {
+          const v = d.data();
+          if (v.status === 'active') allEnrollments.push({ id: d.id, ...v });
+        });
+
+        buildIndex();
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function buildIndex() {
+      Object.keys(courseIndex).forEach(k => delete courseIndex[k]);
+      allCourses.forEach(c => {
+        courseIndex[c.id] = { course: c, lectures: [], items: [], exams: [] };
+      });
+      allLectures.forEach(l => { if (courseIndex[l.courseId]) courseIndex[l.courseId].lectures.push(l); });
+      allLessons.forEach(it => { if (courseIndex[it.courseId]) courseIndex[it.courseId].items.push(it); });
+      allExams.forEach(x => { if (courseIndex[x.courseId]) courseIndex[x.courseId].exams.push(x); });
+      Object.values(courseIndex).forEach(b => {
+        b.lectures.sort((a, b2) => (Number(a.order) || 999) - (Number(b2.order) || 999));
+        b.items.sort((a, b2) => (Number(a.order) || 999) - (Number(b2.order) || 999));
+        b.exams.sort((a, b2) => String(a.title || '').localeCompare(String(b2.title || ''), 'ar'));
+      });
+    }
+
+    function studentCourses(uid) {
+      const out = [];
+      allEnrollments.forEach(e => {
+        if (e.userId === uid && e.courseId && out.indexOf(e.courseId) === -1) out.push(e.courseId);
+      });
+      return out;
+    }
+
+    function examTotal(exam) {
+      if (typeof exam.totalPoints === 'number' && exam.totalPoints > 0) return exam.totalPoints;
+      const qs = exam.questions || [];
+      let t = 0;
+      qs.forEach(q => { t += Number(q.points) || 0; });
+      return t || 0;
+    }
+
+    function renderStats() {
+      const subscribed = allStudents.filter(s => studentCourses(s.id).length).length;
+      document.getElementById('statsRow').innerHTML = `
+        <div class="stat-card"><div class="num">${subscribed}</div><div class="label">طالب مشترك</div></div>
+        <div class="stat-card"><div class="num">${allEnrollments.length}</div><div class="label">اشتراك نشط</div></div>
+        <div class="stat-card"><div class="num">${allLectures.length}</div><div class="label">محاضرة</div></div>
+        <div class="stat-card"><div class="num">${allExams.length}</div><div class="label">اختبار</div></div>`;
+    }
+
+    function fillCourseFilter() {
+      const sel = document.getElementById('courseFilter');
+      const opts = ['<option value="">كل الكورسات</option>'];
+      allCourses.forEach(c => opts.push(`<option value="${escapeHtml(c.id)}">${escapeHtml(c.title || 'كورس')}</option>`));
+      sel.innerHTML = opts.join('');
+    }
+
+    function itemRow(it, data) {
+      const p = data.prog[it.id];
+      let label = TYPE_LABEL[it.contentType] || 'محتوى';
+      const t = String(it.title || 'بدون عنوان').trim();
+      const prefix = t.indexOf(label + ':') === 0 ? '' : label + ': ';
+      const when = p ? fmtDate(p.lastOpenedAt) : '';
+      const times = !p ? '' : (Number(p.opens) > 1 ? 'فتحه ' + p.opens + ' مرات' : 'فتحه مرة واحدة');
+      const meta = p
+        ? `<span class="st-when">${times}${when ? ' · آخر مرة ' + when : ''}</span>`
+        : '<span class="st-when">ما فتحهوش</span>';
+      return `<div class="st-item ${p ? 'ok' : ''}">
+          <span class="st-dot">${p ? '✅' : '⭕'}</span>
+          <span class="st-name">${prefix}${escapeHtml(t)}${it.isFree ? ' <span class="st-mini">مجاني</span>' : ''}</span>
+          ${meta}
+        </div>`;
+    }
+
+    function renderDetail(uid) {
+      const cids = studentCourses(uid);
+      const data = cache[uid];
+      if (!cids.length) return '<div class="st-note">مفيش كورسات مفعّلة للطالب ده.</div>';
+      let html = '';
+      cids.forEach(cid => {
+        const b = courseIndex[cid];
+        if (!b) {
+          html += `<div class="st-course"><div class="st-course-head">📚 كورس محذوف <span class="st-mini">${escapeHtml(cid)}</span></div></div>`;
+          return;
+        }
+        const items = b.items;
+        const opened = items.filter(it => data.prog[it.id]).length;
+        html += `<div class="st-course">
+            <div class="st-course-head">📚 ${escapeHtml(b.course.title || 'كورس')}
+              <span class="st-mini">${b.lectures.length} محاضرة</span>
+              <span class="st-mini">فتح ${opened} من ${items.length}</span>
+            </div>`;
+
+        b.lectures.forEach(l => {
+          const li = items.filter(it => it.lectureId === l.id);
+          html += `<div class="st-lect"><div class="st-lect-title">${escapeHtml(l.title || 'محاضرة')}</div>`;
+          if (!li.length) html += '<div class="st-note">مفيش عناصر في المحاضرة دي.</div>';
+          li.forEach(it => { html += itemRow(it, data); });
+          html += '</div>';
+        });
+
+        const orphan = items.filter(it => !it.lectureId || !b.lectures.some(l => l.id === it.lectureId));
+        if (orphan.length) {
+          html += '<div class="st-lect"><div class="st-lect-title">عناصر من غير محاضرة</div>';
+          orphan.forEach(it => { html += itemRow(it, data); });
+          html += '</div>';
+        }
+
+        if (b.exams.length) {
+          html += '<div class="st-lect"><div class="st-lect-title">📝 الاختبارات</div>';
+          b.exams.forEach(x => {
+            const sub = data.subs.find(s => s.examId === x.id);
+            const total = examTotal(x);
+            if (!sub) {
+              html += `<div class="st-exam-row"><span class="st-name">${escapeHtml(x.title || 'اختبار')}</span>
+                  <span class="st-badge none">لسه ما سلّمش</span></div>`;
+              return;
+            }
+            const graded = sub.status === 'graded';
+            let score = null;
+            if (typeof sub.finalScore === 'number') score = sub.finalScore;
+            else if (typeof sub.autoScore === 'number') score = sub.autoScore;
+            html += `<div class="st-exam-row"><span class="st-name">${escapeHtml(x.title || 'اختبار')}</span>
+                <span class="st-mini">الدرجة: ${score === null ? '—' : score} من ${total}</span>
+                <span class="st-badge ${graded ? 'done' : 'wait'}">${graded ? 'مصحح' : 'في انتظار تصحيح المقالي'}</span></div>`;
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      return html;
+    }
+
+    async function loadStudentData(uid) {
+      if (cache[uid]) return cache[uid];
+      const [pSnap, sSnap] = await Promise.all([
+        db.collection('progress').where('uid', '==', uid).get(),
+        db.collection('submissions').where('uid', '==', uid).get()
+      ]);
+      const prog = {};
+      pSnap.forEach(d => { const v = d.data(); prog[v.itemId] = v; });
+      const subs = [];
+      sSnap.forEach(d => subs.push({ id: d.id, ...d.data() }));
+      cache[uid] = { prog: prog, subs: subs };
+      return cache[uid];
+    }
+
+    async function fillPanel(uid) {
+      const p = document.getElementById('panel_' + uid);
+      if (!p) return;
+      p.innerHTML = '<div class="st-note">جارِ التحميل...</div>';
+      try {
+        await loadStudentData(uid);
+        p.innerHTML = renderDetail(uid);
+      } catch (e) {
+        p.innerHTML = '<div class="st-note">تعذر تحميل التفاصيل: ' + escapeHtml(e.message) + '</div>';
+      }
+    }
+
+    async function toggle(uid, btn) {
+      const p = document.getElementById('panel_' + uid);
+      if (openNow.has(uid)) {
+        openNow.delete(uid);
+        p.style.display = 'none';
+        btn.textContent = 'عرض التفاصيل ▾';
+        return;
+      }
+      openNow.add(uid);
+      p.style.display = 'block';
+      btn.textContent = 'إخفاء التفاصيل ▴';
+      await fillPanel(uid);
+    }
+
+    function renderCards() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const cf = document.getElementById('courseFilter').value;
+      const list = allStudents
+        .filter(s => studentCourses(s.id).length)
+        .filter(s => !cf || studentCourses(s.id).indexOf(cf) !== -1)
+        .filter(s => !q || String(s.name || '').toLowerCase().indexOf(q) !== -1 || String(s.email || '').toLowerCase().indexOf(q) !== -1);
+
+      document.getElementById('countPill').textContent = list.length + ' طالب';
+
+      if (!list.length) {
+        cardsEl.innerHTML = '<div class="empty-state">مفيش طلاب مشتركين مطابقين للبحث</div>';
+        return;
+      }
+
+      cardsEl.innerHTML = list.map(s => {
+        const cids = studentCourses(s.id);
+        const names = cids.map(c => (courseIndex[c] && courseIndex[c].course.title) || 'كورس').join(' · ');
+        const open = openNow.has(s.id);
+        return `<div class="user-card">
+            <div class="user-header">
+              <div class="user-avatar student">${escapeHtml(getInitials(s.name || s.email || '?'))}</div>
+              <div class="user-info">
+                <div class="user-name">${escapeHtml(s.name || 'بدون اسم')}</div>
+                <div class="user-email">${escapeHtml(s.email || '')}</div>
+                <div class="user-preview">📚 ${escapeHtml(names)}</div>
+              </div>
+              <button class="st-toggle" onclick="toggle('${s.id}', this)">${open ? 'إخفاء التفاصيل ▴' : 'عرض التفاصيل ▾'}</button>
+            </div>
+            <div class="st-panel" id="panel_${s.id}" style="display:${open ? 'block' : 'none'}"></div>
+          </div>`;
+      }).join('');
+
+      openNow.forEach(uid => { fillPanel(uid); });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderCards);
+    document.getElementById('courseFilter').addEventListener('change', renderCards);
+
+    requireAdmin(async () => {
+      try {
+        await loadAll();
+      } catch (e) {
+        showToast('❌ خطأ في التحميل: ' + e.message, true);
+        return;
+      }
+      renderStats();
+      fillCourseFilter();
+      renderCards();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الاول الاعدادي | لميناهالك</title>
+    <link rel="icon" href="./images/logo.png" type="image/jpeg" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --primary: #3062e3;
+            --primary-dark: #1f45b0;
+            --accent: #ffb347;
+            --bg: #f4f7fe;
+            --card: #ffffff;
+            --text: #12203f;
+            --muted: #6b84a8;
+            --border: #e6ecf7;
+            --success: #22b573;
+            --dark-overlay: rgba(0, 0, 0, 0.85);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Tajawal', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 6px 24px rgba(48, 98, 227, 0.25);
+        }
+        .app-header .logo {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+        .app-header .logo span {
+            color: var(--accent);
+        }
+        .app-header .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .app-header .header-actions .user-name {
+            color: #cfe0ff;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .app-header .header-actions .back-btn {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 8px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .app-header .header-actions .back-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main-content {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 32px 20px 70px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* ===== HERO / BANNER ===== */
+        .course-hero {
+            background: #fff;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(18, 32, 63, 0.06);
+            border: 1px solid var(--border);
+            margin-bottom: 26px;
+        }
+        .course-hero .hero-img {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(145deg, #e9f0ff, #dbe6ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        .course-hero .hero-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .course-hero .hero-img .price-chip {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            background: var(--accent);
+            color: #12203f;
+            font-weight: 800;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 18px rgba(255, 179, 71, 0.4);
+        }
+        .course-hero .hero-body {
+            padding: 26px 30px 30px;
+        }
+        .course-hero .hero-body .badge {
+            display: inline-block;
+            background: #e9efff;
+            color: var(--primary);
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .course-hero .hero-body h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+        .course-hero .hero-body .description {
+            color: #3d5578;
+            line-height: 1.8;
+            font-size: 0.98rem;
+            margin-bottom: 20px;
+        }
+        .course-hero .hero-body .stats-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .course-hero .hero-body .stats-row .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 18px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            color: #3d5578;
+            font-weight: 600;
+        }
+        .course-hero .hero-body .stats-row .stat i {
+            color: var(--primary);
+        }
+
+        /* ===== TABS ===== */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            width: fit-content;
+        }
+        .tabs-bar .tab-btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .tabs-bar .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ===== LESSONS SECTION ===== */
+        .section-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 26px 26px 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 24px rgba(18, 32, 63, 0.04);
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+        }
+        .section-title .count {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .lesson-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: 0.25s;
+            cursor: pointer;
+        }
+        .lesson-card:hover {
+            border-color: #c8d8fb;
+            box-shadow: 0 4px 16px rgba(48, 98, 227, 0.08);
+        }
+        .lesson-card .lesson-num {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #fff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+        }
+        .lesson-card .lesson-num.completed {
+            background: var(--success);
+            color: #fff;
+            border-color: var(--success);
+        }
+        .lesson-card .lesson-num.locked {
+            background: #eef1f7;
+            color: #a8b6cc;
+        }
+        .lesson-card .lesson-info {
+            flex: 1;
+        }
+        .lesson-card .lesson-info h3 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .lesson-card .lesson-info .lesson-meta {
+            display: flex;
+            gap: 14px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+        .lesson-card .lesson-status {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 40px;
+            flex-shrink: 0;
+        }
+        .lesson-card .lesson-status.free {
+            color: var(--success);
+            background: #e4f8ee;
+        }
+        .lesson-card .lesson-status.locked {
+            color: #95a5c9;
+            background: #eef1f7;
+        }
+        .lesson-card .lesson-status.completed {
+            color: #fff;
+            background: var(--success);
+        }
+        .lesson-card .lesson-status.available {
+            color: var(--primary);
+            background: #e9efff;
+        }
+        .lesson-card .lesson-type-badge {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            background: var(--border);
+            color: var(--muted);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .lesson-card .lesson-type-badge.video {
+            background: #e9efff;
+            color: var(--primary);
+        }
+        .lesson-card .lesson-type-badge.file {
+            background: #fef0e6;
+            color: #e67e22;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+            color: #c8d8fb;
+        }
+
+        /* ===== STICKY ENROLL CARD ===== */
+        .enroll-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 26px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 34px rgba(18, 32, 63, 0.07);
+            position: sticky;
+            top: 100px;
+        }
+        .enroll-card .price-block {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .enroll-card .price-block .price {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .enroll-card .price-block .price small {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .enroll-card .btn-whatsapp {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: #25D366;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.25s;
+            margin-bottom: 12px;
+        }
+        .enroll-card .btn-whatsapp:hover {
+            background: #1ebe5b;
+            transform: translateY(-2px);
+        }
+        .enroll-card .btn-share {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 13px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .enroll-card .btn-share:hover {
+            background: #e9efff;
+        }
+
+        .enroll-card .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+        .enroll-card .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .enroll-card .info-list .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.87rem;
+            color: #3d5578;
+        }
+        .enroll-card .info-list .info-row i {
+            color: var(--primary);
+            width: 18px;
+        }
+
+        /* ===== VIDEO PLAYER OVERLAY ===== */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-overlay);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.3s ease;
+        }
+        .video-overlay.active {
+            display: flex;
+        }
+        .video-overlay {
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .video-overlay .video-container {
+            width: 100%;
+            max-width: 1100px;
+            background: #0b0f14;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+        }
+        .video-overlay .video-stage {
+            position: relative;
+            width: 100%;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .video-overlay .video-stage video {
+            width: 100%;
+            height: auto;
+            max-height: calc(100vh - 170px);
+            display: block;
+            background: #000;
+            object-fit: contain;
+        }
+        .video-overlay .video-stage iframe {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            border: 0;
+            display: block;
+            background: #000;
+        }
+        .video-overlay .video-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #0b0f14;
+        }
+        .video-overlay .video-title {
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0.85;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .video-overlay .video-fallback {
+            font-size: 0.8rem;
+            color: #9fb3c8;
+            text-decoration: underline;
+            white-space: nowrap;
+        }
+        .video-overlay .video-fallback:hover {
+            color: #fff;
+        }
+        .video-overlay .video-bar .close-video {
+            flex: 0 0 auto;
+            margin-inline-start: auto;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.25s;
+        }
+        .video-overlay .video-bar .close-video:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ===== LOADING / ALERT ===== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(18, 32, 63, 0.35);
+            backdrop-filter: blur(3px);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.35);
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+            animation: fadeInScale 0.2s ease-out;
+            max-width: 90%;
+            direction: rtl;
+        }
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .enroll-card {
+                position: relative;
+                top: 0;
+                order: -1;
+            }
+        }
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 12px 16px;
+            }
+            .app-header .logo {
+                font-size: 1.1rem;
+            }
+            .course-hero .hero-img {
+                height: 200px;
+                font-size: 3.5rem;
+            }
+            .course-hero .hero-body {
+                padding: 20px;
+            }
+            .course-hero .hero-body h1 {
+                font-size: 1.4rem;
+            }
+            .main-content {
+                padding: 20px 14px 50px;
+            }
+            .video-overlay {
+                padding: 8px;
+            }
+            .video-overlay .video-container {
+                width: 100%;
+                border-radius: 10px;
+            }
+            .video-overlay .video-stage video {
+                max-height: calc(100vh - 200px);
+            }
+            .video-overlay .video-bar {
+                padding: 8px 10px;
+            }
+            .video-overlay .video-bar .close-video {
+                padding: 6px 14px;
+                font-size: 0.78rem;
+            }
+            .video-overlay .video-title {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ===== Custom Video Controls ===== */
+        .video-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+        }
+        .video-controls button {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .video-controls button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .video-controls input[type="range"] {
+            flex: 1;
+            min-width: 80px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+        .video-controls input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+        .video-controls .time-display {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+            min-width: 100px;
+            text-align: center;
+        }
+        .video-controls .speed-control {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .video-controls .speed-control:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .video-controls .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .video-controls .volume-control input[type="range"] {
+            width: 60px;
+            min-width: 40px;
+        }
+        .video-controls .quality-select {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .video-controls .quality-select:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .video-controls .quality-select option {
+            background: #222;
+            color: #fff;
+        }
+            /* ===== المحاضرات ===== */
+        .lecture-block {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .lecture-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f7faff, #eef4ff);
+            transition: 0.2s;
+        }
+        .lecture-head:hover { background: #eaf1ff; }
+        .lecture-head .lec-num {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+        .lecture-head .lec-info { flex: 1; min-width: 0; }
+        .lecture-head .lec-info h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .lecture-head .lec-info .lec-meta {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .lecture-head .lec-chev {
+            color: #9db2d8;
+            transition: transform 0.25s;
+            font-size: 0.9rem;
+        }
+        .lecture-block.open .lecture-head .lec-chev { transform: rotate(180deg); }
+        .lecture-items {
+            display: none;
+            padding: 12px 14px 6px;
+        }
+        .lecture-block.open .lecture-items { display: block; }
+        .lecture-items .lesson-card { margin-bottom: 8px; background: #fff; }
+        .lecture-items .lesson-card:last-child { margin-bottom: 4px; }
+        .lecture-desc {
+            padding: 0 18px 12px;
+            color: #5d7794;
+            font-size: 0.86rem;
+            line-height: 1.7;
+        }
+
+        /* ===== المحتوى المقفول ===== */
+        .locked-panel {
+            text-align: center;
+            padding: 34px 22px 30px;
+            background: linear-gradient(160deg, #f7faff, #eef4ff);
+            border: 1px dashed #c8d8fb;
+            border-radius: 20px;
+        }
+        .locked-panel .lock-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 24px rgba(48, 98, 227, 0.12);
+        }
+        .locked-panel h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .locked-panel p {
+            color: #5d7794;
+            font-size: 0.92rem;
+            line-height: 1.9;
+            max-width: 460px;
+            margin: 0 auto 18px;
+        }
+        .locked-panel .locked-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-wa {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #25d366;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 26px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .btn-wa:hover { background: #1eb958; }
+        .free-list {
+            margin-top: 22px;
+            text-align: right;
+        }
+        .free-list .free-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .sub-state {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .sub-state.on { background: #e4f8ee; color: #1a9c62; }
+        .sub-state.off { background: #fef0e6; color: #d9741f; }
+
+        /* ===== الامتحان ===== */
+        .exam-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 40, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 300;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+        .exam-overlay.active { display: flex; }
+        .exam-box {
+            background: #fff;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 780px;
+            margin: auto;
+            overflow: hidden;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+        }
+        .exam-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 20px 24px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+        }
+        .exam-head h2 { font-size: 1.15rem; font-weight: 800; }
+        .exam-head .exam-sub { font-size: 0.82rem; color: #cfe0ff; margin-top: 4px; }
+        .exam-close {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .exam-body { padding: 20px 24px 8px; max-height: 62vh; overflow-y: auto; }
+        .exam-foot {
+            padding: 16px 24px 22px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            border-top: 1px solid var(--border);
+        }
+        .q-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            background: #fbfdff;
+        }
+        .q-card .q-top {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .q-card .q-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .q-card .q-type {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #e9efff;
+            color: var(--primary);
+        }
+        .q-card .q-type.essay { background: #fef0e6; color: #d9741f; }
+        .q-card .q-points { margin-right: auto; font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+        .q-card .q-text {
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.8;
+            color: var(--text);
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+        }
+        .q-card .q-img {
+            max-width: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            display: block;
+        }
+        .q-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            background: #fff;
+            font-size: 0.9rem;
+            transition: 0.15s;
+        }
+        .q-opt:hover { border-color: #c8d8fb; }
+        .q-opt input { accent-color: var(--primary); width: 17px; height: 17px; }
+        .q-opt.picked { border-color: var(--primary); background: #f2f7ff; }
+        .q-opt.right { border-color: #22b573; background: #eafaf1; }
+        .q-opt.wrong { border-color: #e74c3c; background: #fdeceb; }
+        .q-essay {
+            width: 100%;
+            min-height: 110px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: vertical;
+            outline: none;
+        }
+        .q-essay:focus { border-color: var(--primary); }
+        .exam-result {
+            background: linear-gradient(160deg, #f7faff, #eef4ff);
+            border: 1px solid #c8d8fb;
+            border-radius: 18px;
+            padding: 22px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .exam-result .score {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .exam-result .score small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+        .exam-result p { color: #5d7794; font-size: 0.9rem; margin-top: 6px; line-height: 1.8; }
+        .exam-note {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 640px) {
+            .exam-body { max-height: 58vh; padding: 16px 16px 6px; }
+            .exam-foot { padding: 14px 16px 18px; }
+            .lecture-head { padding: 14px; gap: 10px; }
+        }
+</style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+        <a href="home.html" class="logo">نيمو <span>📚</span></a>
+        <div class="header-actions">
+            <span class="user-name" id="userName">مرحباً، طالب</span>
+            <button onclick="goBack()" class="back-btn">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main-content">
+        <div class="layout">
+
+            <!-- ===== العمود الرئيسي ===== -->
+            <div>
+                <section class="course-hero">
+                    <div class="hero-img" id="courseImage">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="hero-body">
+                        <span class="badge" id="courseBadge">كورس</span>
+                        <h1 id="courseTitle">جاري التحميل...</h1>
+                        <p class="description" id="courseDescription"></p>
+                        <div class="stats-row">
+                            <span class="stat"><i class="fas fa-book-open"></i> <span id="courseLessonsCount">0</span> درس</span>
+                            <span class="stat"><i class="fas fa-calendar-alt"></i> يبدأ <span id="courseStart">—</span></span>
+                            <span class="stat"><i class="fas fa-calendar-check"></i> ينتهي <span id="courseEnd">—</span></span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="tabs-bar">
+                    <button class="tab-btn active" data-tab="content">📖 محتوى الكورس</button>
+                    <button class="tab-btn" data-tab="about">ℹ️ عن الكورس</button>
+                </div>
+
+                <!-- محتوى الكورس -->
+                <section class="section-card" id="tabContent">
+                    <div class="section-title">
+                        📚 محتوى الدورة
+                        <span class="count" id="lessonsCount">(0)</span>
+                    </div>
+                    <div id="lecturesContainer">
+                        <div class="empty-state">
+                            <i class="fas fa-spinner"></i>
+                            <p>جاري تحميل المحتوى...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- عن الكورس -->
+                <section class="section-card" id="tabAbout" style="display:none;">
+                    <div class="section-title">ℹ️ عن الكورس</div>
+                    <p id="aboutText" style="color:#3d5578; line-height:1.9; font-size:0.95rem;"></p>
+                </section>
+            </div>
+
+            <!-- ===== كارت الاشتراك الثابت ===== -->
+            <aside class="enroll-card">
+                <div id="subStateBox"></div>
+                <div class="price-block">
+                    <div class="price" id="sidePriceText">—</div>
+                </div>
+
+                <a class="btn-whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener">
+                    <i class="fab fa-whatsapp"></i> اشترك عن طريق واتساب
+                </a>
+                <button class="btn-share" onclick="shareCourse()">
+                    <i class="fas fa-share-alt"></i> مشاركة الكورس
+                </button>
+
+                <div class="divider"></div>
+
+                <div class="info-list">
+                    <div class="info-row"><i class="fas fa-book-open"></i> <span id="sideLessons">0 درس</span></div>
+                    <div class="info-row"><i class="fas fa-calendar-alt"></i> <span id="sideDates">—</span></div>
+                    <div class="info-row"><i class="fas fa-shield-alt"></i> دعم فني متواصل عبر واتساب</div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- ===== VIDEO OVERLAY ===== -->
+    <div class="video-overlay" id="videoOverlay">
+        <div class="video-container" id="videoContainer">
+            <div class="video-stage" id="videoStage">
+                <video id="videoPlayer" controls playsinline>
+                    <source src="" type="video/mp4">
+                    المتصفح لا يدعم تشغيل الفيديو.
+                </video>
+            </div>
+            <div class="video-controls" id="videoControls">
+                <button onclick="togglePlay()" id="playBtn">
+                    <i class="fas fa-play"></i>
+                </button>
+                <input type="range" id="progressBar" value="0" step="0.01" />
+                <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+                <div class="volume-control">
+                    <button onclick="toggleMute()">
+                        <i class="fas fa-volume-up" id="volumeIcon"></i>
+                    </button>
+                    <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" />
+                </div>
+                <button onclick="changeSpeed()" class="speed-control" id="speedBtn">1x</button>
+                <select class="quality-select" id="qualitySelect" onchange="changeQuality(this.value)">
+                    <option value="auto">جودة تلقائية</option>
+                </select>
+                <button onclick="toggleFullscreen()">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+            <div class="video-bar">
+                <div class="video-title" id="videoTitle"></div>
+                <a class="video-fallback" id="videoFallback" href="#" target="_blank" rel="noopener" style="display:none;">لو الفيديو مش شغال افتحه هنا</a>
+                <button class="close-video" onclick="closeVideo()">
+                    <i class="fas fa-times"></i> إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== EXAM OVERLAY ===== -->
+    <div class="exam-overlay" id="examOverlay">
+        <div class="exam-box">
+            <div class="exam-head">
+                <div>
+                    <h2 id="examTitle">امتحان</h2>
+                    <div class="exam-sub" id="examSub"></div>
+                </div>
+                <button class="exam-close" onclick="closeExam()">&times;</button>
+            </div>
+            <div class="exam-body" id="examBody"></div>
+            <div class="exam-foot" id="examFoot"></div>
+        </div>
+    </div>
+
+    <!-- ===== FIREBASE SDK ===== -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js">
+    </script>
+
+    <script>
+        // ========== FIREBASE CONFIG ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQ8LFihzOPueW0_FCgRF6uEiAMgn24sF8",
+            authDomain: "nemo-8d0c7.firebaseapp.com",
+            projectId: "nemo-8d0c7",
+            storageBucket: "nemo-8d0c7.firebasestorage.app",
+            messagingSenderId: "585101385202",
+            appId: "1:585101385202:web:fb703a536893fb4aaadf6b"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        const SUPPORT_PHONE = "201211493385";
+
+        // ========== متغيرات عامة ==========
+        let currentUser = null;
+        let courseId = null;
+        let currentCourse = null;
+        let allLectures = [];
+        let allItems = [];
+        let freeItems = [];
+        let enrolled = false;
+        let currentExam = null;
+
+        // ========== Video Player Variables ==========
+        let currentVideoElement = null;
+        let currentSpeed = 1;
+        let isDragging = false;
+
+        // ========== دوال مساعدة ==========
+        function showLoading(show = true) {
+            let loader = document.querySelector('.loading-overlay');
+            if (show) {
+                if (loader) return;
+                const div = document.createElement('div');
+                div.className = 'loading-overlay';
+                div.innerHTML = '<div class="spinner"></div>';
+                document.body.appendChild(div);
+            } else {
+                if (loader) loader.remove();
+            }
+        }
+
+        function showCustomAlert(icon, title, message, callback) {
+            const oldAlert = document.querySelector(".custom-alert");
+            if (oldAlert) oldAlert.remove();
+
+            let bgColor, iconEmoji;
+            if (icon === "success") { bgColor = "linear-gradient(135deg, #3062e3, #1f45b0)";
+                iconEmoji = "✅"; } else if (icon === "warning") { bgColor = "linear-gradient(135deg, #f39c12, #e67e22)";
+                iconEmoji = "⚠️"; } else if (icon === "error") { bgColor = "linear-gradient(135deg, #e74c3c, #c0392b)";
+                iconEmoji = "❌"; } else { bgColor = "#3062e3";
+                iconEmoji = "ℹ️"; }
+
+            const alertDiv = document.createElement("div");
+            alertDiv.className = "custom-alert";
+            alertDiv.innerHTML = `
+                    <div style="background: ${bgColor}; direction: rtl; text-align: center; padding: 1.5rem 2rem; border-radius: 1.5rem; color: white; box-shadow: 0 20px 45px -10px rgba(0,0,0,0.3); min-width: 280px; border: 1px solid rgba(255,255,255,0.1);">
+                        <div style="font-size: 2.5rem; margin-bottom: 8px;">${iconEmoji}</div>
+                        <h3 style="margin: 0 0 10px 0; font-weight: 700; font-size: 1.2rem;">${escapeHtml(title)}</h3>
+                        <p style="margin: 0; font-size: 0.95rem; opacity: 0.95; white-space: pre-wrap; line-height: 1.6;">${escapeHtml(message)}</p>
+                        <div style="margin-top: 16px;"><button class="alert-close-btn" style="background: rgba(255,255,255,0.15); border: none; padding: 8px 28px; border-radius: 50px; color: white; cursor: pointer; font-weight: 600; font-size: 0.95rem;">حسنًا</button></div>
+                    </div>
+                `;
+            document.body.appendChild(alertDiv);
+            alertDiv.querySelector(".alert-close-btn").addEventListener("click", () => {
+                alertDiv.remove();
+                if (callback) callback();
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str).replace(/[&<>"']/g, c =>
+                ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function goBack() { window.history.back(); }
+
+        function waLink(text) {
+            return `https://wa.me/${SUPPORT_PHONE}?text=${encodeURIComponent(text)}`;
+        }
+
+        // ========== التحقق من روابط الفيديو ==========
+        function isVideoUrl(url) {
+            if (!url) return false;
+            const videoPatterns = [
+                'youtube.com/watch',
+                'youtu.be/',
+                'youtube.com/embed',
+                'vimeo.com',
+                'drive.google.com/file/d',
+                'player.vimeo',
+                'streamable.com',
+                '.mp4',
+                '.webm',
+                '.mov',
+                'video'
+            ];
+            return videoPatterns.some(pattern => url.toLowerCase().includes(pattern));
+        }
+
+        // ========== استخراج courseId من الرابط ==========
+        function getCourseId() {
+            const params = new URLSearchParams(window.location.search);
+            courseId = params.get("courseId") || params.get("id");
+            if (!courseId) {
+                showCustomAlert('error', 'خطأ', 'لم يتم تحديد الكورس', () => {
+                    window.location.href = 'home.html';
+                });
+                return false;
+            }
+            return true;
+        }
+
+        // ========== تحميل بيانات الكورس ==========
+        async function loadCourse() {
+            const doc = await db.collection("courses").doc(courseId).get();
+            if (!doc.exists) {
+                showCustomAlert('error', 'خطأ', 'الكورس غير موجود', () => {
+                    window.location.href = 'home.html';
+                });
+                return;
+            }
+
+            currentCourse = { id: doc.id, ...doc.data() };
+
+            document.getElementById("courseTitle").textContent = currentCourse.title || "بدون عنوان";
+            document.getElementById("courseDescription").textContent = currentCourse.description || "";
+            document.getElementById("courseLessonsCount").textContent = currentCourse.totalLessons || 0;
+            document.getElementById("courseStart").textContent = currentCourse.startDate || "—";
+            document.getElementById("courseEnd").textContent = currentCourse.endDate || "—";
+
+            const imageEl = document.getElementById("courseImage");
+            if (currentCourse.imageUrl) {
+                imageEl.innerHTML = `
+                        <img src="${escapeHtml(currentCourse.imageUrl)}" alt="${escapeHtml(currentCourse.title)}" />
+                        <span class="price-chip">${currentCourse.price != null ? currentCourse.price + ' ج.م' : 'مجاني'}</span>
+                    `;
+            } else {
+                imageEl.innerHTML = `
+                        <i class="fas fa-book"></i>
+                        <span class="price-chip">${currentCourse.price != null ? currentCourse.price + ' ج.م' : 'مجاني'}</span>
+                    `;
+            }
+
+            document.getElementById("sidePriceText").innerHTML =
+                currentCourse.price != null ? `${currentCourse.price} <small>ج.م</small>` : 'مجاني';
+            document.getElementById("sideLessons").textContent = `${currentCourse.totalLessons || 0} درس`;
+            document.getElementById("sideDates").textContent =
+                `${currentCourse.startDate || '—'} → ${currentCourse.endDate || '—'}`;
+
+            document.getElementById("whatsappBtn").href =
+                waLink(`أهلاً، عايز أشترك في كورس "${currentCourse.title}"`);
+
+            document.getElementById("aboutText").textContent =
+                currentCourse.description || "لا يوجد وصف تفصيلي لهذا الكورس بعد.";
+
+            document.title = `منصة نيمو • ${currentCourse.title || 'الكورس'}`;
+        }
+
+        // ========== هل الطالب مشترك في الكورس؟ ==========
+        // التفعيل بيتسجل في مستند اسمه: uid_courseId
+        async function checkEnrollment(uid) {
+            const enrollmentId = `${uid}_${courseId}`;
+            try {
+                const snap = await db.collection("enrollments").doc(enrollmentId).get();
+                if (snap.exists && (snap.data().status || 'active') === 'active') {
+                    return { ok: true, legacy: false };
+                }
+            } catch (e) {
+                console.warn('تعذر قراءة التفعيل:', e);
+            }
+            // توافق مع التفعيلات القديمة (مستندات بأسماء عشوائية)
+            try {
+                const q = await db.collection("enrollments")
+                    .where("userId", "==", uid)
+                    .where("courseId", "==", courseId)
+                    .get();
+                let found = false;
+                q.forEach(d => { if ((d.data().status || 'active') === 'active') found = true; });
+                if (found) return { ok: true, legacy: true };
+            } catch (e) {
+                console.warn('تعذر قراءة التفعيلات القديمة:', e);
+            }
+            return { ok: false, legacy: false };
+        }
+
+        function renderSubState() {
+            const box = document.getElementById("subStateBox");
+            if (!box) return;
+            box.innerHTML = enrolled
+                ? '<span class="sub-state on">✅ حسابك مفعّل في الكورس</span>'
+                : '<span class="sub-state off">🔒 المحتوى للمشتركين فقط</span>';
+        }
+
+        // ========== تحميل المحاضرات والمحتوى ==========
+        async function loadContent() {
+            const [lecSnap, itemSnap] = await Promise.all([
+                db.collection("lectures").where("courseId", "==", courseId).get(),
+                db.collection("lessons").where("courseId", "==", courseId).get()
+            ]);
+
+            allLectures = [];
+            lecSnap.forEach(d => allLectures.push({ id: d.id, ...d.data() }));
+            allLectures.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            allItems = [];
+            itemSnap.forEach(d => allItems.push({ id: d.id, ...d.data() }));
+            allItems.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            document.getElementById("lessonsCount").textContent = `(${allItems.length})`;
+            renderContent();
+        }
+
+        // ========== تحميل المحتوى المجاني (لغير المشتركين) ==========
+        async function loadFreeContent() {
+            freeItems = [];
+            try {
+                const snap = await db.collection("lessons")
+                    .where("courseId", "==", courseId)
+                    .where("isFree", "==", true)
+                    .get();
+                snap.forEach(d => freeItems.push({ id: d.id, ...d.data() }));
+                freeItems.sort((a, b) => (a.order || 0) - (b.order || 0));
+            } catch (e) {
+                console.warn('تعذر تحميل المحتوى المجاني:', e);
+            }
+            document.getElementById("lessonsCount").textContent = `(${freeItems.length})`;
+        }
+
+        function itemTypeInfo(item) {
+            const mediaUrl = item.mediaUrl || item.videoUrl || item.fileUrl || '';
+            if (item.contentType === 'exam') return { label: '📝 امتحان', cls: '' };
+            if (item.contentType === 'exercise') return { label: '✏️ تدريب', cls: '' };
+            if (item.contentType === 'file' || mediaUrl.match(/\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt)$/i)) {
+                return { label: '📄 ملف', cls: 'file' };
+            }
+            if (mediaUrl && (mediaUrl.includes('meet.google.com') || mediaUrl.includes('zoom.us') ||
+                    mediaUrl.includes('teams.microsoft.com'))) {
+                return { label: '🔗 رابط خارجي', cls: 'video' };
+            }
+            return { label: '🎬 فيديو', cls: 'video' };
+        }
+
+        function itemRow(item, index) {
+            const info = itemTypeInfo(item);
+            const num = String(index + 1).padStart(2, '0');
+            const isFree = item.isFree === true;
+            return `
+                    <div class="lesson-card" onclick="openItem('${item.id}')">
+                        <div class="lesson-num">${num}</div>
+                        <div class="lesson-info">
+                            <h3>${escapeHtml(item.title || 'محتوى بدون عنوان')}</h3>
+                            <div class="lesson-meta">
+                                ${item.duration ? `<span><i class="fas fa-clock"></i> ${escapeHtml(item.duration)} دقيقة</span>` : ''}
+                                <span class="lesson-type-badge ${info.cls}">${info.label}</span>
+                            </div>
+                        </div>
+                        <span class="lesson-status ${isFree ? 'free' : 'available'}">${isFree ? '🎁 مجاني' : (item.contentType === 'exam' ? '📝 ابدأ' : '📺 مشاهدة')}</span>
+                        <i class="fas fa-chevron-left" style="color:#c8d8fb;"></i>
+                    </div>
+                `;
+        }
+
+        // ========== عرض المحاضرات ==========
+        function renderContent() {
+            const container = document.getElementById("lecturesContainer");
+
+            if (allLectures.length === 0 && allItems.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-book-open"></i>
+                            <p>لسه معملش محتوى للكورس ده</p>
+                            <p style="font-size:0.85rem;">هيتم إضافة المحاضرات قريبًا</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            const byLecture = {};
+            const loose = [];
+            allItems.forEach(item => {
+                if (item.lectureId && allLectures.some(l => l.id === item.lectureId)) {
+                    (byLecture[item.lectureId] = byLecture[item.lectureId] || []).push(item);
+                } else {
+                    loose.push(item);
+                }
+            });
+
+            let html = '';
+            allLectures.forEach((lec, i) => {
+                const items = byLecture[lec.id] || [];
+                html += `
+                        <div class="lecture-block ${i === 0 ? 'open' : ''}" id="lec_${lec.id}">
+                            <div class="lecture-head" onclick="toggleLecture('${lec.id}')">
+                                <div class="lec-num">${String(i + 1).padStart(2, '0')}</div>
+                                <div class="lec-info">
+                                    <h3>${escapeHtml(lec.title || 'محاضرة')}</h3>
+                                    <div class="lec-meta">${items.length} عنصر داخل المحاضرة</div>
+                                </div>
+                                <i class="fas fa-chevron-down lec-chev"></i>
+                            </div>
+                            ${lec.description ? `<div class="lecture-desc">${escapeHtml(lec.description)}</div>` : ''}
+                            <div class="lecture-items">
+                                ${items.length ? items.map((it, k) => itemRow(it, k)).join('') :
+                                    '<div class="empty-state" style="padding:16px;"><p>المحاضرة دي لسه فاضية</p></div>'}
+                            </div>
+                        </div>
+                    `;
+            });
+
+            if (loose.length) {
+                html += `
+                        <div class="lecture-block open">
+                            <div class="lecture-head" onclick="this.parentNode.classList.toggle('open')">
+                                <div class="lec-num"><i class="fas fa-folder-open"></i></div>
+                                <div class="lec-info">
+                                    <h3>محتوى الكورس</h3>
+                                    <div class="lec-meta">${loose.length} عنصر</div>
+                                </div>
+                                <i class="fas fa-chevron-down lec-chev"></i>
+                            </div>
+                            <div class="lecture-items">
+                                ${loose.map((it, k) => itemRow(it, k)).join('')}
+                            </div>
+                        </div>
+                    `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function toggleLecture(id) {
+            const el = document.getElementById('lec_' + id);
+            if (el) el.classList.toggle('open');
+        }
+
+        // ========== الشاشة المقفولة ==========
+        function renderLocked() {
+            const container = document.getElementById("lecturesContainer");
+            const courseTitle = (currentCourse && currentCourse.title) ? currentCourse.title : 'الكورس';
+
+            let freeHtml = '';
+            if (freeItems.length) {
+                freeHtml = `
+                        <div class="free-list">
+                            <div class="free-title">🎁 محتوى متاح مجانًا (تقدر تفتحه من غير اشتراك)</div>
+                            ${freeItems.map((it, k) => itemRow(it, k)).join('')}
+                        </div>
+                    `;
+            }
+
+            container.innerHTML = `
+                    <div class="locked-panel">
+                        <div class="lock-icon">🔒</div>
+                        <h3>المحتوى ده للمشتركين بس</h3>
+                        <p>حسابك مش مفعّل في كورس "${escapeHtml(courseTitle)}".<br>
+                        للاشتراك كلم المدرس على واتساب وهيفعّل حسابك، وبعدها المحتوى هيفتح على طول.</p>
+                        <div class="locked-actions">
+                            <a class="btn-wa" href="${waLink('أهلاً، عايز أشترك في كورس "' + courseTitle + '"')}" target="_blank" rel="noopener">
+                                <i class="fab fa-whatsapp"></i> اشترك عن طريق واتساب
+                            </a>
+                        </div>
+                    </div>
+                    ${freeHtml}
+                `;
+        }
+
+        function renderLoadError(err) {
+            const container = document.getElementById("lecturesContainer");
+            const permission = err && (err.code === 'permission-denied' || String(err.message || '').includes('permission'));
+            container.innerHTML = `
+                    <div class="locked-panel">
+                        <div class="lock-icon">${permission ? '🔒' : '⚠️'}</div>
+                        <h3>${permission ? 'المحتوى مش متاح لحسابك' : 'حصل خطأ في تحميل المحتوى'}</h3>
+                        <p>${permission
+                            ? 'لو انت مشترك بالفعل، التفعيل بتاعك محتاج يتحدّث من لوحة الأدمن. كلم المدرس على واتساب.'
+                            : 'جرّب تعمل تحديث للصفحة (Ctrl+Shift+R). لو المشكلة مستمرة كلم المدرس.'}</p>
+                        <div class="locked-actions">
+                            <a class="btn-wa" href="${waLink('عندي مشكلة في فتح محتوى الكورس')}" target="_blank" rel="noopener">
+                                <i class="fab fa-whatsapp"></i> كلم المدرس
+                            </a>
+                        </div>
+                    </div>
+                `;
+        }
+
+        // ========== فتح عنصر ==========
+        function openItem(itemId) {
+            const item = allItems.concat(freeItems).find(l => l.id === itemId);
+            if (!item) {
+                showCustomAlert('error', 'خطأ', 'المحتوى غير موجود');
+                return;
+            }
+            if (!enrolled && item.isFree !== true) {
+                showCustomAlert('warning', 'محتوى مقفول', 'المحتوى ده متاح للمشتركين في الكورس بس.');
+                return;
+            }
+
+            recordProgress(item);
+
+            if (item.contentType === 'exam') {
+                if (!enrolled) {
+                    showCustomAlert('warning', 'محتوى مقفول', 'الامتحان ده متاح للمشتركين في الكورس بس.');
+                    return;
+                }
+                openExam(item.examId, item.title);
+                return;
+            }
+
+            const mediaUrl = item.mediaUrl || item.videoUrl || item.fileUrl || '';
+            if (!mediaUrl) {
+                showCustomAlert('warning', 'تنبيه', 'لا يوجد رابط لهذا المحتوى');
+                return;
+            }
+
+            if (isVideoUrl(mediaUrl)) {
+                openVideoPlayer(mediaUrl, item.title || 'فيديو');
+                return;
+            }
+
+            if (mediaUrl.startsWith('http')) {
+                window.open(mediaUrl, '_blank', 'noopener');
+                return;
+            }
+
+            showCustomAlert('warning', 'تنبيه', 'نوع المحتوى غير معروف');
+        }
+
+        // ========== تسجيل إن الطالب فتح المحتوى ==========
+        function recordProgress(item) {
+            if (!currentUser) return;
+            const id = `${currentUser.uid}_${item.id}`;
+            db.collection('progress').doc(id).set({
+                uid: currentUser.uid,
+                courseId: courseId,
+                lectureId: item.lectureId || '',
+                itemId: item.id,
+                type: item.contentType || 'lesson',
+                title: item.title || '',
+                lastOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                opens: firebase.firestore.FieldValue.increment(1)
+            }, { merge: true }).catch(e => console.warn('تعذر تسجيل المشاهدة:', e));
+        }
+
+        // ========== الامتحانات ==========
+        async function loadAnswerKey(examId) {
+            const snap = await db.collection('exams').doc(examId).collection('answerKey').get();
+            const key = {};
+            snap.forEach(d => { key[d.id] = d.data(); });
+            return key;
+        }
+
+        async function openExam(examId, itemTitle) {
+            if (!examId) {
+                showCustomAlert('warning', 'تنبيه', 'الامتحان ده مش مربوط بأسئلة. كلم المدرس.');
+                return;
+            }
+            showLoading(true);
+            try {
+                const snap = await db.collection('exams').doc(examId).get();
+                if (!snap.exists) {
+                    showCustomAlert('error', 'خطأ', 'الامتحان مش موجود');
+                    return;
+                }
+                const exam = { id: snap.id, ...snap.data() };
+                exam.questions = exam.questions || [];
+                currentExam = exam;
+
+                let submission = null;
+                try {
+                    const s = await db.collection('submissions').doc(`${currentUser.uid}_${examId}`).get();
+                    if (s.exists) submission = { id: s.id, ...s.data() };
+                } catch (e) { console.warn(e); }
+
+                let key = null;
+                if (submission) {
+                    try { key = await loadAnswerKey(examId); } catch (e) { console.warn(e); }
+                }
+                renderExam(exam, submission, key);
+            } catch (e) {
+                console.error(e);
+                showCustomAlert('error', 'خطأ', 'تعذر تحميل الامتحان: ' + e.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function questionPoints(q) { return Number(q.points) > 0 ? Number(q.points) : 1; }
+
+        function examTotalPoints(exam) {
+            return (exam.questions || []).reduce((s, q) => s + questionPoints(q), 0);
+        }
+
+        function renderExam(exam, submission, key) {
+            const body = document.getElementById('examBody');
+            const foot = document.getElementById('examFoot');
+            document.getElementById('examTitle').textContent = exam.title || 'امتحان';
+            const total = examTotalPoints(exam);
+            document.getElementById('examSub').textContent =
+                `${exam.questions.length} سؤال • الدرجة الكاملة ${total}` +
+                (exam.durationMinutes ? ` • ${exam.durationMinutes} دقيقة` : '');
+
+            let html = '';
+            if (exam.description) {
+                html += `<div class="exam-note">${escapeHtml(exam.description)}</div>`;
+            }
+
+            if (submission) {
+                const s = submission;
+                const answers = s.answers || {};
+                let mcqScore = 0, mcqTotal = 0;
+                exam.questions.forEach(q => {
+                    if (q.type === 'mcq') {
+                        mcqTotal += questionPoints(q);
+                        if (key && key[q.id] && answers[q.id] === key[q.id].correctOptionId) mcqScore += questionPoints(q);
+                    }
+                });
+                const hasEssay = exam.questions.some(q => q.type === 'essay');
+                const finalScore = (typeof s.finalScore === 'number') ? s.finalScore : null;
+                const shown = finalScore !== null ? finalScore : mcqScore;
+
+                html += `
+                        <div class="exam-result">
+                            <div class="score">${shown} <small>من ${total}</small></div>
+                            <p>${finalScore !== null
+                                ? 'المدرس صحّح الامتحان، دي درجتك النهائية.'
+                                : (hasEssay
+                                    ? `درجة الاختيار من متعدد: ${mcqScore} من ${mcqTotal}. الأسئلة المقالية في انتظار تصحيح المدرس.`
+                                    : 'تم تسليم الامتحان وتصحيح الاختيار من متعدد تلقائيًا.')}</p>
+                            <p style="font-size:0.8rem;">تاريخ التسليم: ${formatDate(s.submittedAt)}</p>
+                        </div>
+                    `;
+
+                exam.questions.forEach((q, i) => {
+                    const ans = answers[q.id] || '';
+                    html += `<div class="q-card">
+                            <div class="q-top">
+                                <div class="q-num">${i + 1}</div>
+                                <span class="q-type ${q.type === 'essay' ? 'essay' : ''}">${q.type === 'essay' ? 'مقالي' : 'اختيار من متعدد'}</span>
+                                <span class="q-points">${questionPoints(q)} درجة</span>
+                            </div>
+                            <div class="q-text">${escapeHtml(q.text || '')}</div>
+                            ${q.imageUrl ? `<img class="q-img" src="${escapeHtml(q.imageUrl)}" alt="">` : ''}`;
+
+                    if (q.type === 'mcq') {
+                        (q.options || []).forEach(opt => {
+                            const correct = key && key[q.id] && key[q.id].correctOptionId === opt.id;
+                            const picked = ans === opt.id;
+                            const cls = correct ? 'right' : (picked ? 'wrong' : '');
+                            html += `<div class="q-opt ${cls}" style="cursor:default;">
+                                    <input type="radio" disabled ${picked ? 'checked' : ''}>
+                                    <span>${escapeHtml(opt.text || '')}</span>
+                                    ${correct ? '<span style="margin-right:auto;color:#1a9c62;font-weight:700;font-size:0.8rem;">الإجابة الصحيحة</span>' : ''}
+                                    ${picked && !correct ? '<span style="margin-right:auto;color:#c0392b;font-weight:700;font-size:0.8rem;">إجابتك</span>' : ''}
+                                </div>`;
+                        });
+                    } else {
+                        html += `<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:0.9rem;line-height:1.9;white-space:pre-wrap;">${escapeHtml(ans || 'لم تجب على السؤال ده')}</div>`;
+                        if (s.essayScores && typeof s.essayScores[q.id] === 'number') {
+                            html += `<div style="margin-top:8px;font-size:0.82rem;color:#1a9c62;font-weight:700;">درجة السؤال: ${s.essayScores[q.id]} من ${questionPoints(q)}</div>`;
+                        }
+                    }
+                    html += `</div>`;
+                });
+
+                body.innerHTML = html;
+                foot.innerHTML = `<button class="close-video" style="background:var(--primary);border:none;padding:11px 24px;border-radius:40px;color:#fff;font-weight:700;cursor:pointer;font-family:inherit;" onclick="closeExam()">إغلاق</button>`;
+            } else {
+                exam.questions.forEach((q, i) => {
+                    html += `<div class="q-card">
+                            <div class="q-top">
+                                <div class="q-num">${i + 1}</div>
+                                <span class="q-type ${q.type === 'essay' ? 'essay' : ''}">${q.type === 'essay' ? 'مقالي' : 'اختيار من متعدد'}</span>
+                                <span class="q-points">${questionPoints(q)} درجة</span>
+                            </div>
+                            <div class="q-text">${escapeHtml(q.text || '')}</div>
+                            ${q.imageUrl ? `<img class="q-img" src="${escapeHtml(q.imageUrl)}" alt="">` : ''}`;
+
+                    if (q.type === 'mcq') {
+                        (q.options || []).forEach(opt => {
+                            html += `<label class="q-opt" onclick="pickOption(this)">
+                                    <input type="radio" name="q_${q.id}" value="${escapeHtml(opt.id)}">
+                                    <span>${escapeHtml(opt.text || '')}</span>
+                                </label>`;
+                        });
+                    } else {
+                        html += `<textarea class="q-essay" id="ta_${q.id}" placeholder="اكتب إجابتك هنا..."></textarea>`;
+                    }
+                    html += `</div>`;
+                });
+
+                body.innerHTML = html;
+                foot.innerHTML = `
+                        <button id="submitExamBtn" style="background:var(--primary);border:none;padding:12px 28px;border-radius:40px;color:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.92rem;" onclick="submitExam()">تسليم الامتحان</button>
+                        <span class="exam-note" style="margin:0;">بعد التسليم مش هتقدر تعدل إجاباتك.</span>
+                    `;
+            }
+
+            document.getElementById('examOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function pickOption(el) {
+            const name = el.querySelector('input').name;
+            document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+                inp.closest('.q-opt').classList.remove('picked');
+            });
+            el.classList.add('picked');
+        }
+
+        function closeExam() {
+            document.getElementById('examOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentExam = null;
+        }
+
+        async function submitExam() {
+            const exam = currentExam;
+            if (!exam || !currentUser) return;
+            if (!enrolled) {
+                showCustomAlert('warning', 'محتوى مقفول', 'تسليم الامتحان متاح للمشتركين في الكورس بس.');
+                return;
+            }
+
+            const answers = {};
+            let empty = 0;
+            exam.questions.forEach(q => {
+                if (q.type === 'mcq') {
+                    const el = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                    answers[q.id] = el ? el.value : '';
+                    if (!el) empty++;
+                } else {
+                    const ta = document.getElementById('ta_' + q.id);
+                    answers[q.id] = ta ? ta.value.trim() : '';
+                    if (!answers[q.id]) empty++;
+                }
+            });
+
+            if (empty > 0 && !confirm(`فيه ${empty} سؤال من غير إجابة. تحب تسلّم برضه؟`)) return;
+
+            const btn = document.getElementById('submitExamBtn');
+            if (btn) { btn.disabled = true; btn.textContent = 'جارِ التسليم...'; }
+
+            try {
+                await db.collection('submissions').doc(`${currentUser.uid}_${exam.id}`).set({
+                    uid: currentUser.uid,
+                    examId: exam.id,
+                    courseId: courseId,
+                    lectureId: exam.lectureId || '',
+                    studentName: (document.getElementById('userName').textContent || '').replace('مرحباً، ', ''),
+                    answers: answers,
+                    status: 'submitted',
+                    totalPoints: examTotalPoints(exam),
+                    submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                let key = null;
+                try { key = await loadAnswerKey(exam.id); } catch (e) { console.warn(e); }
+                renderExam(exam, { answers: answers, submittedAt: new Date(), status: 'submitted' }, key);
+            } catch (e) {
+                console.error(e);
+                showCustomAlert('error', 'خطأ', 'تعذر تسليم الامتحان: ' + e.message);
+                if (btn) { btn.disabled = false; btn.textContent = 'تسليم الامتحان'; }
+            }
+        }
+
+        function formatDate(ts) {
+            if (!ts) return '—';
+            const d = ts.toDate ? ts.toDate() : new Date(ts);
+            if (isNaN(d.getTime())) return '—';
+            return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) +
+                ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ========== مشغل الفيديو ==========
+        // ========== تحويل روابط يوتيوب / درايف / فيميو لروابط تشتغل داخل الصفحة ==========
+        function getEmbedUrl(url) {
+            if (!url) return null;
+            const u = String(url).trim();
+            let m = u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+            if (m) return 'https://www.youtube.com/embed/' + m[1] + '?rel=0';
+            m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=download&)?id=)([A-Za-z0-9_-]{10,})/i);
+            if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+            m = u.match(/vimeo\.com\/(?:video\/)?(\d{5,})/i);
+            if (m) return 'https://player.vimeo.com/video/' + m[1];
+            return null;
+        }
+
+        // مشغّل iframe (يوتيوب / درايف / فيميو) - مقاس 16:9 ومن غير ما يطلع بره الشاشة
+        function fitEmbedBox(container) {
+            const maxH = Math.max(200, window.innerHeight - 170);
+            const maxW = Math.round(maxH * 16 / 9);
+            container.style.maxWidth = Math.min(1100, maxW) + 'px';
+        }
+
+        function showEmbedPlayer(embedUrl, originalUrl, title) {
+            const overlay = document.getElementById('videoOverlay');
+            const container = document.getElementById('videoContainer');
+            const stage = document.getElementById('videoStage');
+            const video = document.getElementById('videoPlayer');
+            const controls = document.getElementById('videoControls');
+            const titleEl = document.getElementById('videoTitle');
+            const fallback = document.getElementById('videoFallback');
+
+            try { video.pause(); } catch (e) {}
+            video.removeAttribute('src');
+            try { video.load(); } catch (e) {}
+            video.style.display = 'none';
+            if (controls) controls.style.display = 'none';
+
+            fitEmbedBox(container);
+
+            let frame = document.getElementById('embedFrame');
+            if (!frame) {
+                frame = document.createElement('iframe');
+                frame.id = 'embedFrame';
+                frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen');
+                frame.setAttribute('allowfullscreen', 'true');
+                frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                stage.appendChild(frame);
+            }
+            frame.style.display = 'block';
+            frame.src = embedUrl;
+
+            if (titleEl) titleEl.textContent = title || 'فيديو';
+            if (fallback) {
+                if (originalUrl) { fallback.href = originalUrl; fallback.style.display = ''; }
+                else { fallback.style.display = 'none'; }
+            }
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            currentVideoElement = null;
+        }
+
+        function openVideoPlayer(videoUrl, title) {
+            // يوتيوب / درايف / فيميو → مشغّل جوه الصفحة
+            const embedUrl = getEmbedUrl(videoUrl);
+            if (embedUrl) {
+                showEmbedPlayer(embedUrl, videoUrl, title);
+                return;
+            }
+
+            // لو الرابط مش فيديو (ميت، زوم، ملف، الخ) يفتح في تاب جديد
+            if (!isVideoUrl(videoUrl)) {
+                window.open(videoUrl, '_blank', 'noopener');
+                return;
+            }
+
+            const overlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('videoPlayer');
+            const titleEl = document.getElementById('videoTitle');
+            const controls = document.getElementById('videoControls');
+            const oldFrame = document.getElementById('embedFrame');
+            if (oldFrame) { oldFrame.src = ''; oldFrame.style.display = 'none'; }
+            if (controls) controls.style.display = '';
+            const embedContainer = document.getElementById('videoContainer');
+            if (embedContainer) embedContainer.style.maxWidth = '';
+            const embedFallback = document.getElementById('videoFallback');
+            if (embedFallback) embedFallback.style.display = 'none';
+            video.style.display = '';
+
+            video.src = videoUrl;
+            video.load();
+            titleEl.textContent = title || 'فيديو';
+
+            document.getElementById('speedBtn').textContent = '1x';
+            currentSpeed = 1;
+            video.playbackRate = 1;
+            document.getElementById('progressBar').value = 0;
+            document.getElementById('timeDisplay').textContent = '00:00 / 00:00';
+            document.getElementById('playBtn').innerHTML = '<i class="fas fa-pause"></i>';
+
+            const qualitySelect = document.getElementById('qualitySelect');
+            qualitySelect.innerHTML = '<option value="auto">جودة تلقائية</option>';
+            ['1080p', '720p', '480p', '360p'].forEach(q => {
+                const opt = document.createElement('option');
+                opt.value = q;
+                opt.textContent = q;
+                qualitySelect.appendChild(opt);
+            });
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            video.play().catch(() => {});
+
+            currentVideoElement = video;
+            setupVideoControls(video);
+        }
+
+        function closeVideo() {
+            const overlay = document.getElementById('videoOverlay');
+            const video = document.getElementById('videoPlayer');
+            const frame = document.getElementById('embedFrame');
+            if (frame) { frame.src = ''; frame.style.display = 'none'; }
+            const controls = document.getElementById('videoControls');
+            if (controls) controls.style.display = '';
+            video.style.display = '';
+            try { video.pause(); } catch (e) {}
+            video.removeAttribute('src');
+            try { video.load(); } catch (e) {}
+            const container = document.getElementById('videoContainer');
+            if (container) container.style.maxWidth = '';
+            const fallback = document.getElementById('videoFallback');
+            if (fallback) fallback.style.display = 'none';
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+            currentVideoElement = null;
+        }
+
+        // ========== إعداد تحكمات الفيديو ==========
+        function setupVideoControls(video) {
+            const progressBar = document.getElementById('progressBar');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const playBtn = document.getElementById('playBtn');
+            const volumeBar = document.getElementById('volumeBar');
+            const volumeIcon = document.getElementById('volumeIcon');
+
+            video.addEventListener('timeupdate', () => {
+                if (!isDragging) {
+                    const progress = (video.currentTime / video.duration) * 100;
+                    progressBar.value = progress;
+                }
+                updateTimeDisplay(video, timeDisplay);
+            });
+
+            video.addEventListener('loadedmetadata', () => {
+                updateTimeDisplay(video, timeDisplay);
+                progressBar.max = 100;
+            });
+
+            progressBar.addEventListener('input', (e) => {
+                isDragging = true;
+                const value = parseFloat(e.target.value);
+                const time = (value / 100) * video.duration;
+                video.currentTime = time;
+                updateTimeDisplay(video, timeDisplay);
+            });
+
+            progressBar.addEventListener('change', () => {
+                isDragging = false;
+            });
+
+            playBtn.addEventListener('click', togglePlay);
+
+            video.addEventListener('click', togglePlay);
+            video.addEventListener('play', () => {
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            });
+            video.addEventListener('pause', () => {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+
+            volumeBar.addEventListener('input', (e) => {
+                video.volume = parseFloat(e.target.value);
+                updateVolumeIcon(video, volumeIcon);
+            });
+
+            video.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Space') {
+                    e.preventDefault();
+                    togglePlay();
+                }
+            });
+        }
+
+        function togglePlay() {
+            const video = document.getElementById('videoPlayer');
+            if (video.paused) {
+                video.play().catch(() => {});
+            } else {
+                video.pause();
+            }
+        }
+
+        function updateTimeDisplay(video, element) {
+            if (!video.duration) return;
+            const current = formatTime(video.currentTime);
+            const total = formatTime(video.duration);
+            element.textContent = `${current} / ${total}`;
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || !isFinite(seconds)) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function toggleMute() {
+            const video = document.getElementById('videoPlayer');
+            video.muted = !video.muted;
+            const icon = document.getElementById('volumeIcon');
+            if (video.muted) {
+                icon.className = 'fas fa-volume-mute';
+            } else {
+                icon.className = 'fas fa-volume-up';
+            }
+        }
+
+        function updateVolumeIcon(video, icon) {
+            if (video.muted) {
+                icon.className = 'fas fa-volume-mute';
+            } else if (video.volume === 0) {
+                icon.className = 'fas fa-volume-off';
+            } else if (video.volume < 0.5) {
+                icon.className = 'fas fa-volume-down';
+            } else {
+                icon.className = 'fas fa-volume-up';
+            }
+        }
+
+        function changeSpeed() {
+            const video = document.getElementById('videoPlayer');
+            const speedBtn = document.getElementById('speedBtn');
+            const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+            let index = speeds.indexOf(currentSpeed);
+            index = (index + 1) % speeds.length;
+            currentSpeed = speeds[index];
+            video.playbackRate = currentSpeed;
+            speedBtn.textContent = `${currentSpeed}x`;
+        }
+
+        function changeQuality(quality) {
+            if (quality === 'auto') {
+                showCustomAlert('info', 'جودة تلقائية', 'سيتم اختيار أفضل جودة تلقائيًا');
+            } else {
+                showCustomAlert('info', 'جودة', `تم اختيار جودة ${quality}`);
+            }
+        }
+
+        function toggleFullscreen() {
+            const container = document.getElementById('videoContainer');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(() => {
+                    document.getElementById('videoPlayer').requestFullscreen().catch(() => {});
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // ========== مشاركة الكورس ==========
+        function shareCourse() {
+            const url = window.location.href;
+            if (navigator.share) {
+                navigator.share({
+                    title: currentCourse?.title || 'كورس مميز',
+                    text: `📚 اكتشف كورس ${currentCourse?.title || ''} على منصة نيمو`,
+                    url: url
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(url).then(() => {
+                    showCustomAlert('success', 'تم النسخ', 'تم نسخ رابط الكورس إلى الحافظة');
+                }).catch(() => {
+                    showCustomAlert('info', 'الرابط', url);
+                });
+            }
+        }
+
+        // ========== التابات ==========
+        function initTabs() {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const tab = btn.dataset.tab;
+                    document.getElementById('tabContent').style.display = tab === 'content' ? 'block' : 'none';
+                    document.getElementById('tabAbout').style.display = tab === 'about' ? 'block' : 'none';
+                });
+            });
+        }
+
+        // ========== تحميل بيانات المستخدم ==========
+        async function loadUserData(uid) {
+            try {
+                const doc = await db.collection('users').doc(uid).get();
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('userName').textContent = `مرحباً، ${data.name || 'طالب'}`;
+                }
+            } catch (error) {
+                console.error("خطأ في تحميل بيانات المستخدم:", error);
+            }
+        }
+
+        // ========== التشغيل الرئيسي ==========
+        async function init() {
+            initTabs();
+            if (!getCourseId()) return;
+
+            auth.onAuthStateChanged(async (user) => {
+                if (!user) {
+                    showCustomAlert('warning', 'تنبيه', '⚠️ يرجى تسجيل الدخول أولاً', () => {
+                        window.location.href = '../index.html';
+                    });
+                    return;
+                }
+                currentUser = user;
+                showLoading(true);
+                try {
+                    await loadUserData(user.uid);
+                    await loadCourse();
+
+                    const status = await checkEnrollment(user.uid);
+                    enrolled = status.ok;
+                    renderSubState();
+
+                    if (enrolled) {
+                        try {
+                            await loadContent();
+                        } catch (e) {
+                            console.error('خطأ في تحميل المحتوى:', e);
+                            renderLoadError(e);
+                        }
+                    } else {
+                        await loadFreeContent();
+                        renderLocked();
+                    }
+                } catch (error) {
+                    console.error("خطأ في تهيئة الصفحة:", error);
+                    showCustomAlert('error', 'خطأ', 'حدث خطأ أثناء تحميل الصفحة');
+                } finally {
+                    showLoading(false);
+                }
+            });
+        }
+
+        // ========== ربط الدوال العامة ==========
+        window.openItem = openItem;
+        window.toggleLecture = toggleLecture;
+        window.goBack = goBack;
+        window.shareCourse = shareCourse;
+        window.openVideoPlayer = openVideoPlayer;
+        window.closeVideo = closeVideo;
+        window.openExam = openExam;
+        window.closeExam = closeExam;
+        window.submitExam = submitExam;
+        window.pickOption = pickOption;
+
+        // إغلاق بالضغط على الخلفية أو بزر Esc
+        (function () {
+            const ov = document.getElementById('videoOverlay');
+            if (ov) {
+                ov.addEventListener('click', function (e) {
+                    if (e.target === ov) closeVideo();
+                });
+            }
+            const ex = document.getElementById('examOverlay');
+            if (ex) {
+                ex.addEventListener('click', function (e) {
+                    if (e.target === ex) closeExam();
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { closeVideo(); closeExam(); }
+            });
+            window.addEventListener('resize', function () {
+                const container = document.getElementById('videoContainer');
+                const frame = document.getElementById('embedFrame');
+                if (container && frame && frame.style.display !== 'none') fitEmbedBox(container);
+            });
+        })();
+
+        window.togglePlay = togglePlay;
+        window.toggleMute = toggleMute;
+        window.changeSpeed = changeSpeed;
+        window.changeQuality = changeQuality;
+        window.toggleFullscreen = toggleFullscreen;
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
